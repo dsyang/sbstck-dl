@@ -406,6 +406,13 @@ func TestExtractorGetAllPostsURLs(t *testing.T) {
 		assert.Len(t, urls, 0)
 	})
 
+	// Test with count
+	t.Run("withCount", func(t *testing.T) {
+		urls, err := extractor.GetAllPostsURLs(ctx, server.URL, nil, 2)
+		require.NoError(t, err)
+		assert.Len(t, urls, 2)
+	})
+
 	// Test with context cancellation
 	t.Run("contextCancellation", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())

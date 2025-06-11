@@ -206,7 +206,7 @@ func (e *Extractor) ExtractPost(ctx context.Context, pageUrl string) (Post, erro
 
 type DateFilterFunc func(string) bool
 
-func (e *Extractor) GetAllPostsURLs(ctx context.Context, pubUrl string, f DateFilterFunc) ([]string, error) {
+func (e *Extractor) GetAllPostsURLs(ctx context.Context, pubUrl string, f DateFilterFunc, count int) ([]string, error) {
 	u, err := url.Parse(pubUrl)
 	if err != nil {
 		return nil, err
@@ -259,6 +259,10 @@ func (e *Extractor) GetAllPostsURLs(ctx context.Context, pubUrl string, f DateFi
 		urls = append(urls, url)
 		return true
 	})
+
+	if count > 0 {
+		urls = urls[:count]
+	}
 
 	return urls, nil
 }

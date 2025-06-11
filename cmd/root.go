@@ -45,6 +45,7 @@ var (
 	ratePerSecond  int
 	beforeDate     string
 	afterDate      string
+	count          int
 	idCookieName   cookieName
 	idCookieVal    string
 	ctx            = context.Background()
@@ -109,6 +110,7 @@ func init() {
 	rootCmd.PersistentFlags().IntVarP(&ratePerSecond, "rate", "r", lib.DefaultRatePerSecond, "Specify the rate of requests per second")
 	rootCmd.PersistentFlags().StringVar(&beforeDate, "before", "", "Download posts published before this date (format: YYYY-MM-DD)")
 	rootCmd.PersistentFlags().StringVar(&afterDate, "after", "", "Download posts published after this date (format: YYYY-MM-DD)")
+	rootCmd.PersistentFlags().IntVarP(&count, "count", "n", 0, "Download the latest n posts")
 	rootCmd.MarkFlagsRequiredTogether("cookie_name", "cookie_val")
 
 	rootCmd.AddCommand(downloadCmd)
