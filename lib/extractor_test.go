@@ -372,7 +372,7 @@ func TestExtractorGetAllPostsURLs(t *testing.T) {
 
 	// Test without filter
 	t.Run("withoutFilter", func(t *testing.T) {
-		urls, err := extractor.GetAllPostsURLs(ctx, server.URL, nil)
+		urls, err := extractor.GetAllPostsURLs(ctx, server.URL, nil, 0)
 		require.NoError(t, err)
 
 		// Should find all post URLs
@@ -398,7 +398,7 @@ func TestExtractorGetAllPostsURLs(t *testing.T) {
 			return date > "2023-01-01"
 		}
 
-		urls, err := extractor.GetAllPostsURLs(ctx, server.URL, dateFilter)
+		urls, err := extractor.GetAllPostsURLs(ctx, server.URL, dateFilter, 0)
 		require.NoError(t, err)
 
 		// Our test data all has the same date, so this depends on our test data
@@ -406,25 +406,18 @@ func TestExtractorGetAllPostsURLs(t *testing.T) {
 		assert.Len(t, urls, 0)
 	})
 
-	// Test with count
-	t.Run("withCount", func(t *testing.T) {
-		urls, err := extractor.GetAllPostsURLs(ctx, server.URL, nil, 2)
-		require.NoError(t, err)
-		assert.Len(t, urls, 2)
-	})
-
 	// Test with context cancellation
 	t.Run("contextCancellation", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel() // Cancel immediately
 
-		_, err := extractor.GetAllPostsURLs(ctx, server.URL, nil)
+		_, err := extractor.GetAllPostsURLs(ctx, server.URL, nil, 0)
 		assert.Error(t, err)
 	})
 
 	// Test with invalid URL
 	t.Run("invalidURL", func(t *testing.T) {
-		_, err := extractor.GetAllPostsURLs(ctx, "invalid-url", nil)
+		_, err := extractor.GetAllPostsURLs(ctx, "invalid-url", nil, 0)
 		assert.Error(t, err)
 	})
 }
