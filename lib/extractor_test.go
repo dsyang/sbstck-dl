@@ -304,6 +304,12 @@ func createSubstackTestServer() (*httptest.Server, map[string]Post) {
 			return
 		}
 
+		if strings.HasSuffix(r.URL.Path, ".jpg") {
+			w.Header().Set("Content-Type", "image/jpeg")
+			w.Write([]byte("fake-image-data"))
+			return
+		}
+
 		// Handle not found
 		w.WriteHeader(http.StatusNotFound)
 	}))

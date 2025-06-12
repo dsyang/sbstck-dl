@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"log"
 	"net/url"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -81,7 +80,7 @@ var (
 					fmt.Println("Dry run, exiting...")
 					return
 				}
-				urls, err = filterExistingPosts(urls, outputFolder, format)
+				urls, err = lib.FilterExistingPosts(urls, outputFolder, format)
 				if err != nil {
 					if verbose {
 						fmt.Println("Error filtering existing posts:", err)
@@ -173,29 +172,4 @@ func parseURL(toTest string) (*url.URL, error) {
 
 func makePath(post lib.Post, outputFolder string, format string) string {
 	return fmt.Sprintf("%s/%s_%s.%s", outputFolder, convertDateTime(post.PostDate), post.Slug, format)
-}
-
-// extractSlug extracts the slug from a Substack post URL
-// e.g. https://example.substack.com/p/this-is-the-post-title -> this-is-the-post-title
-func extractSlug(url string) string {
-	split := strings.Split(url, "/")
-	return split[len(split)-1]
-}
-
-// filterExistingPosts filters out posts that already exist in the output folder.
-// It looks for files whose name ends with the post slug.
-func filterExistingPosts(urls []string, outputFolder string, format string) ([]string, error) {
-	var filtered []string
-	for _, url := range urls {
-		slug := extractSlug(url)
-		path := fmt.Sprintf("%s/%s_%s.%s", outputFolder, "*", slug, format)
-		matches, err := filepath.Glob(path)
-		if err != nil {
-			return urls, err
-		}
-		if len(matches) == 0 {
-			filtered = append(filtered, url)
-		}
-	}
-	return filtered, nil
 }
