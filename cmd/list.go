@@ -32,8 +32,12 @@ var (
 			if verbose {
 				fmt.Printf("Found %d posts.\n", len(urls))
 			}
-			for _, url := range urls {
-				fmt.Println(url)
+			for i, url := range urls {
+				if verbose {
+					fmt.Printf("Post %d: %s\n", i+1, url)
+				} else {
+					fmt.Println(url)
+				}
 			}
 		},
 	}

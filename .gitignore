@@ -8,6 +8,7 @@
 *.so
 *.dylib
 bin/
+sbstck-dl
 
 # Test binary, built with `go test -c`
 *.test
