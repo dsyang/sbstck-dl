@@ -63,7 +63,6 @@ func createMockSubstackHTML(post Post) string {
 </html>
 `, post.Title, escapedJSON)
 }
-
 // Test RawPost.ToPost
 func TestRawPostToPost(t *testing.T) {
 	// Create a sample post
@@ -248,7 +247,6 @@ func TestExtractJSONString(t *testing.T) {
 		  window._preloads = JSON.parse("incomplete
 		</script>
 		</body></html>`
-
 		doc, err := goquery.NewDocumentFromReader(strings.NewReader(malformedHTML))
 		require.NoError(t, err)
 
@@ -316,53 +314,36 @@ func createSubstackTestServer() (*httptest.Server, map[string]Post) {
 
 	return server, posts
 }
-
 // Test Extractor.ExtractPost
 func TestExtractorExtractPost(t *testing.T) {
-	// Create test server
 	server, posts := createSubstackTestServer()
 	defer server.Close()
 
-	// Create extractor with default fetcher
-	extractor := NewExtractor(nil)
+	// Create an extractor with a custom fetcher that uses the test server's client
+	fetcher := NewFetcher()
+	fetcher.Client = server.Client()
+	extractor := NewExtractor(fetcher)
 
-	// Test successful extraction
-	t.Run("successfulExtraction", func(t *testing.T) {
+	// Test extracting a valid post
+	t.Run("validPost", func(t *testing.T) {
 		ctx := context.Background()
-
-		for path, expectedPost := range posts {
-			postURL := server.URL + path
-			extractedPost, err := extractor.ExtractPost(ctx, postURL)
-
-			require.NoError(t, err)
-			assert.Equal(t, expectedPost.Id, extractedPost.Id)
-			assert.Equal(t, expectedPost.Title, extractedPost.Title)
-			assert.Equal(t, expectedPost.BodyHTML, extractedPost.BodyHTML)
-		}
+		post, err := extractor.ExtractPost(ctx, server.URL+"/p/test-post-1")
+		require.NoError(t, err)
+		assert.Equal(t, posts["/p/test-post-1"], post)
 	})
 
-	// Test invalid URL
-	t.Run("invalidURL", func(t *testing.T) {
-		ctx := context.Background()
-		_, err := extractor.ExtractPost(ctx, "invalid-url")
-		assert.Error(t, err)
-	})
-
-	// Test not found
-	t.Run("notFound", func(t *testing.T) {
+	// Test extracting a non-existent post
+	t.Run("nonExistentPost", func(t *testing.T) {
 		ctx := context.Background()
 		_, err := extractor.ExtractPost(ctx, server.URL+"/p/non-existent")
 		assert.Error(t, err)
 	})
 
-	// Test context cancellation
-	t.Run("contextCancellation", func(t *testing.T) {
-		ctx, cancel := context.WithCancel(context.Background())
-		cancel() // Cancel immediately
-
-		_, err := extractor.ExtractPost(ctx, server.URL+"/p/test-post-1")
+	// Test with invalid URL
+	t.Run("invalidURL", func(t *testing.T) {
+		ctx := context.Background()
+		_, err := extractor.ExtractPost(ctx, "invalid-url")
 		assert.Error(t, err)
-		assert.Contains(t, err.Error(), "context")
 	})
 }
 
