@@ -1,13 +1,13 @@
 # Plan: Substack Post Downloader with Image Localization
 
 ## Overview
-This functionality will allow users to download a Substack post along with all its images and create a fully offline-readable version with localized image references.
+This functionality will allow users to download a Substack post along with all its images and create a fully offline-readable version with on-device images.
 
 ## Output Structure
 ```
 <post-name>/
   ├── original.html    # Original downloaded HTML
-  ├── index.html       # Modified HTML with local image references
+  ├── index.html       # Modified HTML with on-device image references
   └── images/         # Directory containing downloaded images
       ├── image1.jpg
       ├── image2.png
@@ -17,8 +17,6 @@ This functionality will allow users to download a Substack post along with all i
 ## Implementation Steps
 
 1. URL Processing and Initial Download
-    1.1 Add function to validate and process Substack URLs
-    1.2 Implement HTML content download using the existing Fetcher
     1.3 Extract post title/slug for folder naming
     1.4 Save original HTML content
 
