@@ -2,8 +2,8 @@
 
 - `cmd/discover.go` - ✅ New CLI command for linked post discovery functionality
 - `cmd/discover_test.go` - ✅ Unit tests for the discover command
-- `lib/link_extractor.go` - Core logic for extracting Substack links from HTML content
-- `lib/link_extractor_test.go` - Unit tests for link extraction functionality
+- `lib/link_extractor.go` - ✅ Core logic for extracting Substack links from HTML content
+- `lib/link_extractor_test.go` - ✅ Unit tests for link extraction functionality
 - `lib/post_tracker.go` - Logic for tracking downloaded posts and detecting duplicates
 - `lib/post_tracker_test.go` - Unit tests for post tracking functionality
 - `cmd/download.go` - Modify to support optional automatic link discovery integration
@@ -18,7 +18,7 @@
 
 ## Tasks
 
-- [ ] 1.0 Create CLI Command Structure for Link Discovery
+- [x] 1.0 Create CLI Command Structure for Link Discovery
   - [x] 1.1 Create `cmd/discover.go` with basic cobra command structure
   - [x] 1.2 Add CLI flags that reuse existing patterns: `--output`, `--format`, `--url` (for single post discovery)
   - [x] 1.3 Add new flags for discovery modes: `--mode` (manual, auto, batch)
@@ -27,14 +27,14 @@
   - [x] 1.6 Add basic command structure tests in `cmd/discover_test.go`
 
 - [ ] 2.0 Implement HTML Content Parsing and Link Extraction
-  - [ ] 2.1 Create `lib/link_extractor.go` with HTML parsing functionality
-  - [ ] 2.2 Implement function to scan directory for HTML files (matching existing naming convention)
-  - [ ] 2.3 Add HTML parsing logic using Go's `golang.org/x/net/html` package
-  - [ ] 2.4 Implement Substack URL pattern matching (`https://[author].substack.com/p/[post]`)
-  - [ ] 2.5 Add URL extraction and validation functions
-  - [ ] 2.6 Implement error handling for malformed HTML and broken links
-  - [ ] 2.7 Add concurrent processing for multiple HTML files
-  - [ ] 2.8 Create comprehensive unit tests in `lib/link_extractor_test.go`
+  - [x] 2.1 Create `lib/link_extractor.go` with HTML parsing functionality
+  - [x] 2.2 Implement function to scan directory for HTML files (matching existing naming convention)
+  - [x] 2.3 Add HTML parsing logic using Go's `golang.org/x/net/html` package
+  - [x] 2.4 Implement Substack URL pattern matching (`https://[author].substack.com/p/[post]`)
+  - [x] 2.5 Add URL extraction and validation functions
+  - [x] 2.6 Implement error handling for malformed HTML and broken links
+  - [x] 2.7 Add concurrent processing for multiple HTML files
+  - [x] 2.8 Create comprehensive unit tests in `lib/link_extractor_test.go`
 
 - [ ] 3.0 Implement Duplicate Detection and Post Tracking
   - [ ] 3.1 Create `lib/post_tracker.go` for tracking downloaded posts
