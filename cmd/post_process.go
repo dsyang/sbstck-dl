@@ -182,23 +182,25 @@ func parseAndValidateSubstackURL(urlStr string) (*url.URL, error) {
 	return parsedURL, nil
 }
 
-// findHTMLFiles recursively finds all HTML files in the given directory
+// findHTMLFiles finds all HTML files in the given directory (non-recursive)
 func findHTMLFiles(dir string) ([]string, error) {
-	var htmlFiles []string
+	pattern := filepath.Join(dir, "*.html")
+	htmlFiles, err := filepath.Glob(pattern)
+	if err != nil {
+		return nil, err
+	}
 
-	err := filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
-		}
+	// Also check for .HTML extension (case insensitive)
+	patternUpper := filepath.Join(dir, "*.HTML")
+	htmlFilesUpper, err := filepath.Glob(patternUpper)
+	if err != nil {
+		return htmlFiles, nil // Return what we have so far
+	}
 
-		if !info.IsDir() && strings.HasSuffix(strings.ToLower(info.Name()), ".html") {
-			htmlFiles = append(htmlFiles, path)
-		}
+	// Combine both results
+	htmlFiles = append(htmlFiles, htmlFilesUpper...)
 
-		return nil
-	})
-
-	return htmlFiles, err
+	return htmlFiles, nil
 }
 
 // extractSubstackLinks extracts all Substack post links from an HTML file that match the given Substack URL
