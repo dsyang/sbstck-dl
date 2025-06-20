@@ -140,22 +140,6 @@ func init() {
 	downloadCmd.MarkFlagRequired("url")
 }
 
-func convertDateTime(datetime string) string {
-	// Parse the datetime string
-	parsedTime, err := time.Parse(time.RFC3339, datetime)
-	if err != nil {
-		// Return an empty string or an error message if parsing fails
-		return ""
-	}
-
-	// Format the datetime to the desired format
-	formattedDateTime := fmt.Sprintf("%d%02d%02d_%02d%02d%02d",
-		parsedTime.Year(), parsedTime.Month(), parsedTime.Day(),
-		parsedTime.Hour(), parsedTime.Minute(), parsedTime.Second())
-
-	return formattedDateTime
-}
-
 func parseURL(toTest string) (*url.URL, error) {
 	_, err := url.ParseRequestURI(toTest)
 	if err != nil {
@@ -171,5 +155,5 @@ func parseURL(toTest string) (*url.URL, error) {
 }
 
 func makePath(post lib.Post, outputFolder string, format string) string {
-	return fmt.Sprintf("%s/%s_%s.%s", outputFolder, convertDateTime(post.PostDate), post.Slug, format)
+	return fmt.Sprintf("%s/%s_%s.%s", outputFolder, lib.ConvertDateTime(post.PostDate), post.Slug, format)
 }

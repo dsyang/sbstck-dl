@@ -43,8 +43,8 @@ func FilterExistingPosts(urls []string, outputFolder string, format string) ([]s
 }
 
 // FilterExistingPostsWithImages filters out URLs for posts that already exist as directories with images.
-// This function checks for the directory structure created by the image localizer:
-// <post-name>/index.html and <post-name>/images/
+// This function checks for the directory structure created by the image downloader:
+// <date_prefix_post-name>/index.html and <date_prefix_post-name>/images/
 func FilterExistingPostsWithImages(urls []string, outputFolder string) ([]string, error) {
 	var filteredURLs []string
 
@@ -57,16 +57,27 @@ func FilterExistingPostsWithImages(urls []string, outputFolder string) ([]string
 			continue
 		}
 
-		// Check for existing directories that might contain this post
-		// We need to be more flexible since directory names are based on post titles
-		// which we don't have without downloading the post first
-
 		// Look for directories that might match this slug
-		exists, err := checkPostDirectoryExists(outputFolder, slug)
+		// Directory names now follow the pattern: YYYYMMDD_HHMMSS_slug_or_title
+		// We use a glob pattern to match any date prefix with this slug
+		pattern := filepath.Join(outputFolder, fmt.Sprintf("*_%s", slug))
+		matches, err := filepath.Glob(pattern)
 		if err != nil {
-			// If there's an error checking, include the URL
+			// If there's an error with glob, include the URL
 			filteredURLs = append(filteredURLs, url)
 			continue
+		}
+
+		// Check if any of the matches is actually a valid post directory
+		exists := false
+		for _, match := range matches {
+			if info, err := os.Stat(match); err == nil && info.IsDir() {
+				indexPath := filepath.Join(match, "index.html")
+				if _, err := os.Stat(indexPath); err == nil {
+					exists = true
+					break
+				}
+			}
 		}
 
 		// If no matching directory found, include the URL
@@ -77,41 +88,6 @@ func FilterExistingPostsWithImages(urls []string, outputFolder string) ([]string
 	}
 
 	return filteredURLs, nil
-}
-
-// checkPostDirectoryExists checks if a post directory already exists for the given slug.
-// It looks for directories containing index.html and tries to match against the slug.
-func checkPostDirectoryExists(outputFolder, slug string) (bool, error) {
-	// Read the output directory
-	entries, err := os.ReadDir(outputFolder)
-	if err != nil {
-		return false, err
-	}
-
-	// Sanitize the slug for comparison
-	sanitizedSlug := sanitizeFilename(slug)
-
-	for _, entry := range entries {
-		if !entry.IsDir() {
-			continue
-		}
-
-		dirName := entry.Name()
-
-		// Check if this directory might be for our post
-		// This is a heuristic - we check if the directory name contains the slug
-		if strings.Contains(strings.ToLower(dirName), strings.ToLower(sanitizedSlug)) ||
-			strings.Contains(strings.ToLower(sanitizedSlug), strings.ToLower(dirName)) {
-
-			// Verify it has the expected structure (index.html)
-			indexPath := filepath.Join(outputFolder, dirName, "index.html")
-			if _, err := os.Stat(indexPath); err == nil {
-				return true, nil
-			}
-		}
-	}
-
-	return false, nil
 }
 
 // sanitizeFilename removes or replaces characters that are not safe for filenames.
@@ -160,9 +136,9 @@ func extractSlugFromURL(url string) string {
 	return slug
 }
 
-// convertDateTime converts a datetime string to the format used in filenames.
-// This is a duplicate of the function in cmd/download.go, but placed here for reusability.
-func convertDateTime(datetime string) string {
+// ConvertDateTime converts a datetime string to the format used in filenames.
+// This function is used by both the download and download-with-images commands.
+func ConvertDateTime(datetime string) string {
 	// Parse the datetime string
 	parsedTime, err := time.Parse(time.RFC3339, datetime)
 	if err != nil {
