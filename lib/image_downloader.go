@@ -117,12 +117,13 @@ func (id *ImageDownloader) DownloadImages(ctx context.Context, post Post, output
 	}, nil
 }
 
-// createPostDirectory creates a directory for the post using date prefix and sanitized title/slug.
+// createPostDirectory creates a directory for the post using date prefix and slug to match download command naming.
 func (id *ImageDownloader) createPostDirectory(post Post, outputDir string) string {
-	// Create a safe directory name using title or slug
-	dirName := post.Title
+	// Use slug to match the download command's naming convention
+	dirName := post.Slug
 	if dirName == "" {
-		dirName = post.Slug
+		// Only fallback to title if slug is empty
+		dirName = post.Title
 	}
 
 	// Sanitize the directory name

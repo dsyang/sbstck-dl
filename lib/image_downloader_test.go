@@ -127,19 +127,30 @@ func TestImageLocalizer_createImageMappings(t *testing.T) {
 func TestImageLocalizer_createPostDirectory(t *testing.T) {
 	id := &ImageDownloader{}
 
+	// Test with both title and slug present - should use slug
 	post := Post{
 		Title: "Test Post Title",
 		Slug:  "test-post-slug",
 	}
 
-	// Use a temp directory for testing
 	tempDir := t.TempDir()
-
 	result := id.createPostDirectory(post, tempDir)
 
-	// Should contain the sanitized title
-	assert.Contains(t, result, "Test Post Title")
+	// Should contain the slug (matching download command behavior)
+	assert.Contains(t, result, "test-post-slug")
 	assert.Contains(t, result, tempDir)
+
+	// Test with empty slug - should fallback to title
+	postWithoutSlug := Post{
+		Title: "Test Post Title",
+		Slug:  "",
+	}
+
+	result2 := id.createPostDirectory(postWithoutSlug, tempDir)
+
+	// Should contain the sanitized title when slug is empty
+	assert.Contains(t, result2, "Test Post Title")
+	assert.Contains(t, result2, tempDir)
 }
 
 func TestExtractSlugFromURL(t *testing.T) {
