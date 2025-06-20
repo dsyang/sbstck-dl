@@ -23,12 +23,12 @@ type ImageLocalizer struct {
 
 // LocalizationResult contains the results of the image localization process.
 type LocalizationResult struct {
-	PostDirectory     string
-	ImagesDownloaded  int
-	ImagesFailed      int
-	OriginalHTMLPath  string
-	ModifiedHTMLPath  string
-	ImagesDirectory   string
+	PostDirectory    string
+	ImagesDownloaded int
+	ImagesFailed     int
+	OriginalHTMLPath string
+	ModifiedHTMLPath string
+	ImagesDirectory  string
 }
 
 // ImageMapping represents the mapping from original URL to local path.
@@ -81,12 +81,12 @@ func (il *ImageLocalizer) LocalizeImages(ctx context.Context, post Post, outputD
 		}
 
 		return &LocalizationResult{
-			PostDirectory:     postDir,
-			ImagesDownloaded:  0,
-			ImagesFailed:      0,
-			OriginalHTMLPath:  originalHTMLPath,
-			ModifiedHTMLPath:  modifiedHTMLPath,
-			ImagesDirectory:   imagesDir,
+			PostDirectory:    postDir,
+			ImagesDownloaded: 0,
+			ImagesFailed:     0,
+			OriginalHTMLPath: originalHTMLPath,
+			ModifiedHTMLPath: modifiedHTMLPath,
+			ImagesDirectory:  imagesDir,
 		}, nil
 	}
 
@@ -108,12 +108,12 @@ func (il *ImageLocalizer) LocalizeImages(ctx context.Context, post Post, outputD
 	}
 
 	return &LocalizationResult{
-		PostDirectory:     postDir,
-		ImagesDownloaded:  downloaded,
-		ImagesFailed:      failed,
-		OriginalHTMLPath:  originalHTMLPath,
-		ModifiedHTMLPath:  modifiedHTMLPath,
-		ImagesDirectory:   imagesDir,
+		PostDirectory:    postDir,
+		ImagesDownloaded: downloaded,
+		ImagesFailed:     failed,
+		OriginalHTMLPath: originalHTMLPath,
+		ModifiedHTMLPath: modifiedHTMLPath,
+		ImagesDirectory:  imagesDir,
 	}, nil
 }
 
