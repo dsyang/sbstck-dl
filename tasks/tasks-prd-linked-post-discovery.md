@@ -36,7 +36,7 @@
   - [x] 2.7 Add concurrent processing for multiple HTML files
   - [x] 2.8 Create comprehensive unit tests in `lib/link_extractor_test.go`
 
-- [ ] 3.0 Implement Duplicate Detection and Post Tracking
+- [x] 3.0 Implement Duplicate Detection and Post Tracking
   - [x] 3.1 Create `lib/post_tracker.go` for tracking downloaded posts
   - [x] 3.2 Implement function to build index of existing downloaded posts using file system
   - [x] 3.3 Integrate with existing `lib.FilterExistingPosts` logic and `makePath` function
@@ -44,13 +44,13 @@
   - [x] 3.5 Implement duplicate detection that compares discovered URLs against existing files
   - [x] 3.6 Add unit tests in `lib/post_tracker_test.go`
 
-- [ ] 4.0 Create Output Formatting and Logging System
-  - [ ] 4.1 Implement stdout output formatter showing discovered links
-  - [ ] 4.2 Add count display for total discovered vs. already downloaded posts
-  - [ ] 4.3 Create structured output showing source post -> discovered links mapping
-  - [ ] 4.4 Add progress indication for large HTML file processing
-  - [ ] 4.5 Implement verbose output mode integration (using existing `verbose` flag)
-  - [ ] 4.6 Add summary statistics (total links found, duplicates filtered, new posts available)
+- [x] 4.0 Create Output Formatting and Logging System
+  - [x] 4.1 Implement stdout output formatter showing discovered links
+  - [x] 4.2 Add count display for total discovered vs. already downloaded posts
+  - [x] 4.3 Create structured output showing source post -> discovered links mapping
+  - [x] 4.4 Add progress indication for large HTML file processing
+  - [x] 4.5 Implement verbose output mode integration (using existing `verbose` flag)
+  - [x] 4.6 Add summary statistics (total links found, duplicates filtered, new posts available)
 
 - [ ] 5.0 Integrate Configurable Execution Modes
   - [ ] 5.1 Implement manual execution mode (standalone `discover` command)
