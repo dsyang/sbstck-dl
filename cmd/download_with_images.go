@@ -56,13 +56,13 @@ For multiple posts, each post will have its own directory with the same structur
 					fmt.Printf("Extracted post: %s\n", post.Title)
 				}
 
-				// Create the image localizer
-				localizer := lib.NewImageLocalizer(fetcher)
+				// Create the image downloader
+				localizer := lib.NewImageDownloader(fetcher)
 
-				// Process the post with image localization
-				result, err := localizer.LocalizeImages(ctx, post, outputFolder)
+				// Process the post with image download
+				result, err := localizer.DownloadImages(ctx, post, outputFolder)
 				if err != nil {
-					log.Fatalf("Failed to localize images: %v", err)
+					log.Fatalf("Failed to download images: %v", err)
 				}
 
 				if verbose {
@@ -109,8 +109,8 @@ For multiple posts, each post will have its own directory with the same structur
 					return
 				}
 
-				// Create the image localizer
-				localizer := lib.NewImageLocalizer(fetcher)
+				// Create the image downloader
+				localizer := lib.NewImageDownloader(fetcher)
 
 				// Process multiple posts
 				bar := progressbar.NewOptions(len(urls),
@@ -137,11 +137,11 @@ For multiple posts, each post will have its own directory with the same structur
 						fmt.Printf("Processing post with images: %s\n", result.Post.Title)
 					}
 
-					// Process the post with image localization
-					locResult, err := localizer.LocalizeImages(ctx, result.Post, outputFolder)
+					// Process the post with image download
+					locResult, err := localizer.DownloadImages(ctx, result.Post, outputFolder)
 					if err != nil {
 						if verbose {
-							fmt.Printf("Error localizing images for post %s: %s\n", result.Post.CanonicalUrl, err)
+							fmt.Printf("Error downloading images for post %s: %s\n", result.Post.CanonicalUrl, err)
 							fmt.Println("Skipping...")
 						}
 						bar.Add(1)

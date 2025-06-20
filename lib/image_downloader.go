@@ -15,14 +15,14 @@ import (
 	"github.com/schollz/progressbar/v3"
 )
 
-// ImageLocalizer handles the process of downloading images and modifying HTML
+// ImageDownloader handles the process of downloading images and modifying HTML
 // to reference local image files for offline reading.
-type ImageLocalizer struct {
+type ImageDownloader struct {
 	fetcher *Fetcher
 }
 
-// LocalizationResult contains the results of the image localization process.
-type LocalizationResult struct {
+// DownloadResult contains the results of the image download process.
+type DownloadResult struct {
 	PostDirectory    string
 	ImagesDownloaded int
 	ImagesFailed     int
@@ -40,15 +40,15 @@ type ImageMapping struct {
 	Error       error
 }
 
-// NewImageLocalizer creates a new ImageLocalizer with the provided Fetcher.
-func NewImageLocalizer(fetcher *Fetcher) *ImageLocalizer {
-	return &ImageLocalizer{
+// NewImageDownloader creates a new ImageDownloader with the provided Fetcher.
+func NewImageDownloader(fetcher *Fetcher) *ImageDownloader {
+	return &ImageDownloader{
 		fetcher: fetcher,
 	}
 }
 
-// LocalizeImages processes a post to download all images and create an offline-readable version.
-func (il *ImageLocalizer) LocalizeImages(ctx context.Context, post Post, outputDir string) (*LocalizationResult, error) {
+// DownloadImages processes a post to download all images and create an offline-readable version.
+func (il *ImageDownloader) DownloadImages(ctx context.Context, post Post, outputDir string) (*DownloadResult, error) {
 	// Create post directory using sanitized post name
 	postDir := il.createPostDirectory(post, outputDir)
 
@@ -80,7 +80,7 @@ func (il *ImageLocalizer) LocalizeImages(ctx context.Context, post Post, outputD
 			return nil, fmt.Errorf("failed to save modified HTML: %w", err)
 		}
 
-		return &LocalizationResult{
+		return &DownloadResult{
 			PostDirectory:    postDir,
 			ImagesDownloaded: 0,
 			ImagesFailed:     0,
@@ -107,7 +107,7 @@ func (il *ImageLocalizer) LocalizeImages(ctx context.Context, post Post, outputD
 		return nil, fmt.Errorf("failed to save modified HTML: %w", err)
 	}
 
-	return &LocalizationResult{
+	return &DownloadResult{
 		PostDirectory:    postDir,
 		ImagesDownloaded: downloaded,
 		ImagesFailed:     failed,
@@ -118,7 +118,7 @@ func (il *ImageLocalizer) LocalizeImages(ctx context.Context, post Post, outputD
 }
 
 // createPostDirectory creates a directory for the post using sanitized title/slug.
-func (il *ImageLocalizer) createPostDirectory(post Post, outputDir string) string {
+func (il *ImageDownloader) createPostDirectory(post Post, outputDir string) string {
 	// Create a safe directory name using title or slug
 	dirName := post.Title
 	if dirName == "" {
@@ -151,7 +151,7 @@ func (il *ImageLocalizer) createPostDirectory(post Post, outputDir string) strin
 }
 
 // sanitizeFilename removes or replaces characters that are not safe for filenames.
-func (il *ImageLocalizer) sanitizeFilename(filename string) string {
+func (il *ImageDownloader) sanitizeFilename(filename string) string {
 	// Replace problematic characters with underscores
 	reg := regexp.MustCompile(`[<>:"/\\|?*\r\n\t]`)
 	filename = reg.ReplaceAllString(filename, "_")
@@ -173,13 +173,13 @@ func (il *ImageLocalizer) sanitizeFilename(filename string) string {
 }
 
 // saveOriginalHTML saves the original HTML content to a file.
-func (il *ImageLocalizer) saveOriginalHTML(post Post, path string) error {
+func (il *ImageDownloader) saveOriginalHTML(post Post, path string) error {
 	htmlContent := post.ToHTML(true) // Include title
 	return os.WriteFile(path, []byte(htmlContent), 0644)
 }
 
 // extractImageURLs finds all image URLs in the HTML document.
-func (il *ImageLocalizer) extractImageURLs(doc *goquery.Document) []string {
+func (il *ImageDownloader) extractImageURLs(doc *goquery.Document) []string {
 	var urls []string
 	seen := make(map[string]bool)
 
@@ -210,7 +210,7 @@ func (il *ImageLocalizer) extractImageURLs(doc *goquery.Document) []string {
 }
 
 // createImageMappings creates mappings from original URLs to local file paths.
-func (il *ImageLocalizer) createImageMappings(urls []string, imagesDir string) []*ImageMapping {
+func (il *ImageDownloader) createImageMappings(urls []string, imagesDir string) []*ImageMapping {
 	mappings := make([]*ImageMapping, len(urls))
 
 	for i, url := range urls {
@@ -229,7 +229,7 @@ func (il *ImageLocalizer) createImageMappings(urls []string, imagesDir string) [
 }
 
 // generateUniqueFilename generates a unique filename for an image URL.
-func (il *ImageLocalizer) generateUniqueFilename(imageURL string) string {
+func (il *ImageDownloader) generateUniqueFilename(imageURL string) string {
 	// Parse URL to get the original filename
 	u, err := url.Parse(imageURL)
 	if err != nil {
@@ -256,13 +256,13 @@ func (il *ImageLocalizer) generateUniqueFilename(imageURL string) string {
 }
 
 // hashFilename creates a filename based on the URL hash.
-func (il *ImageLocalizer) hashFilename(imageURL string) string {
+func (il *ImageDownloader) hashFilename(imageURL string) string {
 	hash := fmt.Sprintf("%x", md5.Sum([]byte(imageURL)))
 	return fmt.Sprintf("%s.jpg", hash[:16]) // Default to .jpg
 }
 
 // downloadImages downloads all images concurrently and updates the mappings.
-func (il *ImageLocalizer) downloadImages(ctx context.Context, mappings []*ImageMapping, bar *progressbar.ProgressBar) (downloaded, failed int) {
+func (il *ImageDownloader) downloadImages(ctx context.Context, mappings []*ImageMapping, bar *progressbar.ProgressBar) (downloaded, failed int) {
 	// Extract URLs for batch download
 	urls := make([]string, len(mappings))
 	urlToMapping := make(map[string]*ImageMapping)
@@ -299,7 +299,7 @@ func (il *ImageLocalizer) downloadImages(ctx context.Context, mappings []*ImageM
 }
 
 // saveImage saves an image from a ReadCloser to a file.
-func (il *ImageLocalizer) saveImage(body io.ReadCloser, path string) error {
+func (il *ImageDownloader) saveImage(body io.ReadCloser, path string) error {
 	file, err := os.Create(path)
 	if err != nil {
 		return err
@@ -311,7 +311,7 @@ func (il *ImageLocalizer) saveImage(body io.ReadCloser, path string) error {
 }
 
 // saveModifiedHTML saves the HTML with modified image references.
-func (il *ImageLocalizer) saveModifiedHTML(post Post, path string, mappings []*ImageMapping) error {
+func (il *ImageDownloader) saveModifiedHTML(post Post, path string, mappings []*ImageMapping) error {
 	htmlContent := post.ToHTML(true) // Include title
 
 	if mappings != nil {

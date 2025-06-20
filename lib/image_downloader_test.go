@@ -9,7 +9,7 @@ import (
 )
 
 func TestImageLocalizer_sanitizeFilename(t *testing.T) {
-	il := &ImageLocalizer{}
+	il := &ImageDownloader{}
 
 	tests := []struct {
 		input    string
@@ -33,7 +33,7 @@ func TestImageLocalizer_sanitizeFilename(t *testing.T) {
 }
 
 func TestImageLocalizer_extractImageURLs(t *testing.T) {
-	il := &ImageLocalizer{}
+	il := &ImageDownloader{}
 
 	// Test HTML with various image sources
 	htmlContent := `
@@ -64,7 +64,7 @@ func TestImageLocalizer_extractImageURLs(t *testing.T) {
 }
 
 func TestImageLocalizer_generateUniqueFilename(t *testing.T) {
-	il := &ImageLocalizer{}
+	il := &ImageDownloader{}
 
 	tests := []struct {
 		url      string
@@ -104,7 +104,7 @@ func TestImageLocalizer_generateUniqueFilename(t *testing.T) {
 }
 
 func TestImageLocalizer_createImageMappings(t *testing.T) {
-	il := &ImageLocalizer{}
+	il := &ImageDownloader{}
 
 	urls := []string{
 		"https://example.com/image1.jpg",
@@ -125,7 +125,7 @@ func TestImageLocalizer_createImageMappings(t *testing.T) {
 }
 
 func TestImageLocalizer_createPostDirectory(t *testing.T) {
-	il := &ImageLocalizer{}
+	il := &ImageDownloader{}
 
 	post := Post{
 		Title: "Test Post Title",
