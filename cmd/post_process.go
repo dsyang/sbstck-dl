@@ -237,9 +237,37 @@ func extractSubstackLinks(filePath string, substackURL *url.URL) ([]string, erro
 
 		// Check if this is a Substack post link for our target domain
 		if linkURL.Host == substackURL.Host && strings.Contains(linkURL.Path, "/p/") {
-			links = append(links, linkURL.String())
+			sanitizedURL := sanitizeSubstackPostURL(linkURL)
+			if sanitizedURL != "" {
+				links = append(links, sanitizedURL)
+			}
 		}
 	})
 
 	return links, nil
+}
+
+// sanitizeSubstackPostURL cleans a Substack post URL to the format {baseURL}/p/{slug}
+func sanitizeSubstackPostURL(linkURL *url.URL) string {
+	// Find the "/p/" in the path
+	pIndex := strings.Index(linkURL.Path, "/p/")
+	if pIndex == -1 {
+		return ""
+	}
+
+	// Extract everything after "/p/"
+	pathAfterP := linkURL.Path[pIndex+3:]
+
+	// Split by "/" to get the slug (first segment after /p/)
+	segments := strings.Split(pathAfterP, "/")
+	if len(segments) == 0 || segments[0] == "" {
+		return ""
+	}
+
+	slug := segments[0]
+
+	// Construct the clean URL: {scheme}://{host}/p/{slug}
+	cleanURL := fmt.Sprintf("%s://%s/p/%s", linkURL.Scheme, linkURL.Host, slug)
+
+	return cleanURL
 }
