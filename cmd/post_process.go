@@ -19,6 +19,7 @@ var (
 	processFolder  string
 	processFile    string
 	processDryRun  bool
+	showMissing    bool
 	postProcessCmd = &cobra.Command{
 		Use:   "post-process",
 		Short: "Post-process HTML files to extract Substack post links",
@@ -139,9 +140,25 @@ links to other Substack posts for the specified Substack URL.`,
 				}
 			}
 
+			// Filter out existing files if showMissing is enabled
+			filteredLinks := make(map[string]bool)
+			removedCount := 0
+
+			if showMissing {
+				for link := range uniqueLinks {
+					if !linkCorrespondsToExistingFile(link, processFolder) {
+						filteredLinks[link] = true
+					} else {
+						removedCount++
+					}
+				}
+			} else {
+				filteredLinks = uniqueLinks
+			}
+
 			// Output unique links (one per line, no extra text) in non-verbose mode
 			if !verbose {
-				for link := range uniqueLinks {
+				for link := range filteredLinks {
 					fmt.Println(link)
 				}
 			}
@@ -149,6 +166,10 @@ links to other Substack posts for the specified Substack URL.`,
 			if verbose {
 				fmt.Printf("\nProcessed %d files in %s\n", len(filesToProcess), time.Since(startTime))
 				fmt.Printf("Found %d total links (%d unique) across all files\n", totalLinks, len(uniqueLinks))
+				if showMissing {
+					fmt.Printf("Filtered out %d links that correspond to existing files\n", removedCount)
+					fmt.Printf("Showing %d missing links\n", len(filteredLinks))
+				}
 			}
 		},
 	}
@@ -159,6 +180,7 @@ func init() {
 	postProcessCmd.Flags().StringVarP(&processFolder, "folder", "f", "", "Specify the folder containing HTML files")
 	postProcessCmd.Flags().StringVar(&processFile, "file", "", "Specify a specific file to process (optional)")
 	postProcessCmd.Flags().BoolVarP(&processDryRun, "dry-run", "d", false, "Show what would be processed without actually processing")
+	postProcessCmd.Flags().BoolVar(&showMissing, "showMissing", false, "Only show links that don't correspond to existing files in the folder")
 
 	postProcessCmd.MarkFlagRequired("url")
 	postProcessCmd.MarkFlagRequired("folder")
@@ -270,4 +292,52 @@ func sanitizeSubstackPostURL(linkURL *url.URL) string {
 	cleanURL := fmt.Sprintf("%s://%s/p/%s", linkURL.Scheme, linkURL.Host, slug)
 
 	return cleanURL
+}
+
+// linkCorrespondsToExistingFile checks if a Substack URL corresponds to an existing file in the folder
+func linkCorrespondsToExistingFile(linkURL, folder string) bool {
+	// Extract slug from the URL
+	slug := extractSlugFromURL(linkURL)
+	if slug == "" {
+		return false
+	}
+
+	// Check for files matching the pattern *_{slug}.{format}
+	// Common formats are html, md, txt
+	formats := []string{"html", "md", "txt"}
+
+	for _, format := range formats {
+		pattern := filepath.Join(folder, fmt.Sprintf("*_%s.%s", slug, format))
+		matches, err := filepath.Glob(pattern)
+		if err != nil {
+			continue
+		}
+		if len(matches) > 0 {
+			return true
+		}
+	}
+
+	return false
+}
+
+// extractSlugFromURL extracts the slug from a Substack post URL (similar to lib/utils.go)
+func extractSlugFromURL(urlStr string) string {
+	// Find the last occurrence of "/p/"
+	pIndex := strings.LastIndex(urlStr, "/p/")
+	if pIndex == -1 {
+		return ""
+	}
+
+	// Extract everything after "/p/"
+	slug := urlStr[pIndex+3:]
+
+	// Remove any query parameters or fragments
+	if qIndex := strings.Index(slug, "?"); qIndex != -1 {
+		slug = slug[:qIndex]
+	}
+	if fIndex := strings.Index(slug, "#"); fIndex != -1 {
+		slug = slug[:fIndex]
+	}
+
+	return slug
 }
