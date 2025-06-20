@@ -321,14 +321,12 @@ func (id *ImageDownloader) saveImage(body io.ReadCloser, path string) error {
 func (id *ImageDownloader) saveModifiedHTML(post Post, path string, mappings []*ImageMapping) error {
 	htmlContent := post.ToHTML(true) // Include title
 
-	if mappings != nil {
-		// Replace image URLs with local paths
-		for _, mapping := range mappings {
-			if mapping.Downloaded {
-				// Replace with relative path
-				relativePath := filepath.Join("images", mapping.FileName)
-				htmlContent = strings.ReplaceAll(htmlContent, mapping.OriginalURL, relativePath)
-			}
+	// Replace image URLs with local paths
+	for _, mapping := range mappings {
+		if mapping.Downloaded {
+			// Replace with relative path
+			relativePath := filepath.Join("images", mapping.FileName)
+			htmlContent = strings.ReplaceAll(htmlContent, mapping.OriginalURL, relativePath)
 		}
 	}
 
