@@ -4,8 +4,8 @@
 - `cmd/discover_test.go` - ✅ Unit tests for the discover command
 - `lib/link_extractor.go` - ✅ Core logic for extracting Substack links from HTML content
 - `lib/link_extractor_test.go` - ✅ Unit tests for link extraction functionality
-- `lib/post_tracker.go` - Logic for tracking downloaded posts and detecting duplicates
-- `lib/post_tracker_test.go` - Unit tests for post tracking functionality
+- `lib/post_tracker.go` - ✅ Logic for tracking downloaded posts and detecting duplicates
+- `lib/post_tracker_test.go` - ✅ Unit tests for post tracking functionality
 - `cmd/download.go` - Modify to support optional automatic link discovery integration
 - `lib/utils.go` - Extend existing utilities if needed for URL parsing and file operations
 
@@ -26,7 +26,7 @@
   - [x] 1.5 Implement command validation and help text
   - [x] 1.6 Add basic command structure tests in `cmd/discover_test.go`
 
-- [ ] 2.0 Implement HTML Content Parsing and Link Extraction
+- [x] 2.0 Implement HTML Content Parsing and Link Extraction
   - [x] 2.1 Create `lib/link_extractor.go` with HTML parsing functionality
   - [x] 2.2 Implement function to scan directory for HTML files (matching existing naming convention)
   - [x] 2.3 Add HTML parsing logic using Go's `golang.org/x/net/html` package
@@ -37,12 +37,12 @@
   - [x] 2.8 Create comprehensive unit tests in `lib/link_extractor_test.go`
 
 - [ ] 3.0 Implement Duplicate Detection and Post Tracking
-  - [ ] 3.1 Create `lib/post_tracker.go` for tracking downloaded posts
-  - [ ] 3.2 Implement function to build index of existing downloaded posts using file system
-  - [ ] 3.3 Integrate with existing `lib.FilterExistingPosts` logic and `makePath` function
-  - [ ] 3.4 Add URL-to-filename mapping logic to match existing naming convention
-  - [ ] 3.5 Implement duplicate detection that compares discovered URLs against existing files
-  - [ ] 3.6 Add unit tests in `lib/post_tracker_test.go`
+  - [x] 3.1 Create `lib/post_tracker.go` for tracking downloaded posts
+  - [x] 3.2 Implement function to build index of existing downloaded posts using file system
+  - [x] 3.3 Integrate with existing `lib.FilterExistingPosts` logic and `makePath` function
+  - [x] 3.4 Add URL-to-filename mapping logic to match existing naming convention
+  - [x] 3.5 Implement duplicate detection that compares discovered URLs against existing files
+  - [x] 3.6 Add unit tests in `lib/post_tracker_test.go`
 
 - [ ] 4.0 Create Output Formatting and Logging System
   - [ ] 4.1 Implement stdout output formatter showing discovered links
