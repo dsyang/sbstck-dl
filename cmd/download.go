@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"context"
 	"fmt"
 	"log"
 	"net/url"
@@ -55,17 +54,6 @@ var (
 				}
 
 				post.WriteToFile(path, format)
-
-				// Run auto-discovery if requested
-				if autoDiscover {
-					if verbose {
-						fmt.Println("\nRunning automatic link discovery...")
-					}
-					err := runAutoDiscovery(outputFolder, format, verbose)
-					if err != nil && verbose {
-						fmt.Printf("Auto-discovery failed: %v\n", err)
-					}
-				}
 
 				if verbose {
 					fmt.Println("Done in ", time.Since(startTime))
@@ -138,20 +126,6 @@ var (
 				}
 				if verbose {
 					fmt.Println("Downloaded", downloadedPostsCount, "posts, out of", len(urls))
-				}
-
-				// Run auto-discovery if requested
-				if autoDiscover {
-					if verbose {
-						fmt.Println("\nRunning automatic link discovery...")
-					}
-					err := runAutoDiscovery(outputFolder, format, verbose)
-					if err != nil && verbose {
-						fmt.Printf("Auto-discovery failed: %v\n", err)
-					}
-				}
-
-				if verbose {
 					fmt.Println("Done in ", time.Since(startTime))
 				}
 			}
@@ -184,58 +158,4 @@ func parseURL(toTest string) (*url.URL, error) {
 
 func makePath(post lib.Post, outputFolder string, format string) string {
 	return fmt.Sprintf("%s/%s_%s.%s", outputFolder, lib.ConvertDateTime(post.PostDate), post.Slug, format)
-}
-
-// runAutoDiscovery runs link discovery in auto mode after downloads complete
-func runAutoDiscovery(outputDir string, format string, verboseMode bool) error {
-	ctx := context.Background()
-
-	// Create LinkExtractor
-	linkExtractor := lib.NewLinkExtractor()
-
-	// Create PostTracker
-	postTracker := lib.NewPostTracker(outputDir, format)
-
-	// Build index of existing posts (quietly in auto mode)
-	err := postTracker.BuildIndex(ctx)
-	if err != nil {
-		return fmt.Errorf("failed to build post index: %w", err)
-	}
-
-	// Scan directory for links (quietly in auto mode)
-	discoveredLinks, err := linkExtractor.ScanDirectory(ctx, outputDir, format)
-	if err != nil {
-		return fmt.Errorf("failed to scan directory: %w", err)
-	}
-
-	// Filter links using PostTracker
-	newLinks, _ := postTracker.FilterDiscoveredLinks(discoveredLinks)
-
-	// Display results in a compact format suitable for auto mode
-	if len(newLinks) > 0 {
-		fmt.Printf("\n🔍 Auto-discovery found %d new posts available for download:\n", len(newLinks))
-
-		// Group by author for compact display
-		linksByAuthor := make(map[string][]lib.DiscoveredLink)
-		for _, link := range newLinks {
-			linksByAuthor[link.Author] = append(linksByAuthor[link.Author], link)
-		}
-
-		for author, links := range linksByAuthor {
-			fmt.Printf("   📝 %s: %d new posts\n", author, len(links))
-			if verboseMode {
-				for _, link := range links {
-					fmt.Printf("      %s\n", link.URL)
-				}
-			}
-		}
-
-		fmt.Printf("\n💡 Run 'sbstck-dl discover' for detailed link information.\n")
-	} else {
-		if verboseMode {
-			fmt.Printf("✅ Auto-discovery: No new linked posts found.\n")
-		}
-	}
-
-	return nil
 }
