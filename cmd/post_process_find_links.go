@@ -11,12 +11,8 @@ import (
 
 // findLinksCmd represents the find-links sub-command
 var (
-	processUrl    string
-	processFolder string
-	processFile   string
-	processDryRun bool
-	showMissing   bool
-	findLinksCmd  = &cobra.Command{
+	showMissing  bool
+	findLinksCmd = &cobra.Command{
 		Use:   "find-links",
 		Short: "Extract Substack post links from HTML files",
 		Long: `Find and extract links to other Substack posts from HTML files in a folder (or a specific file)
@@ -118,13 +114,6 @@ for the specified Substack URL.`,
 )
 
 func init() {
-	// Add flags to the find-links sub-command
-	findLinksCmd.Flags().StringVarP(&processUrl, "url", "u", "", "Specify the Substack URL to match against")
-	findLinksCmd.Flags().StringVarP(&processFolder, "folder", "f", "", "Specify the folder containing HTML files")
-	findLinksCmd.Flags().StringVar(&processFile, "file", "", "Specify a specific file to process (optional)")
-	findLinksCmd.Flags().BoolVarP(&processDryRun, "dry-run", "d", false, "Show what would be processed without actually processing")
+	// Add find-links specific flags
 	findLinksCmd.Flags().BoolVar(&showMissing, "showMissing", false, "Only show links that don't correspond to existing files in the folder")
-
-	findLinksCmd.MarkFlagRequired("url")
-	findLinksCmd.MarkFlagRequired("folder")
 }
