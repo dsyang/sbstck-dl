@@ -105,8 +105,11 @@ links to other Substack posts for the specified Substack URL.`,
 				return
 			}
 
-			// Process the files
+			// Process the files and collect all unique links
+			allLinks := make(map[string][]string) // map of URL to list of files containing it
+			uniqueLinks := make(map[string]bool)  // set of unique URLs
 			totalLinks := 0
+
 			for _, filePath := range filesToProcess {
 				links, err := extractSubstackLinks(filePath, substackURL)
 				if err != nil {
@@ -116,18 +119,36 @@ links to other Substack posts for the specified Substack URL.`,
 					continue
 				}
 
-				if len(links) > 0 {
+				if verbose && len(links) > 0 {
 					fmt.Printf("\nFile: %s\n", filePath)
-					for _, link := range links {
+				}
+
+				for _, link := range links {
+					if verbose {
 						fmt.Printf("  - %s\n", link)
 					}
-					totalLinks += len(links)
+
+					// Track unique links and which files they came from
+					if !uniqueLinks[link] {
+						uniqueLinks[link] = true
+						allLinks[link] = []string{filePath}
+					} else {
+						allLinks[link] = append(allLinks[link], filePath)
+					}
+					totalLinks++
+				}
+			}
+
+			// Output unique links (one per line, no extra text) in non-verbose mode
+			if !verbose {
+				for link := range uniqueLinks {
+					fmt.Println(link)
 				}
 			}
 
 			if verbose {
 				fmt.Printf("\nProcessed %d files in %s\n", len(filesToProcess), time.Since(startTime))
-				fmt.Printf("Found %d total Substack post links\n", totalLinks)
+				fmt.Printf("Found %d total links (%d unique) across all files\n", totalLinks, len(uniqueLinks))
 			}
 		},
 	}
