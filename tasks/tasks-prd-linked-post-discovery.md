@@ -1,7 +1,7 @@
 ## Relevant Files
 
-- `cmd/discover.go` - New CLI command for linked post discovery functionality
-- `cmd/discover_test.go` - Unit tests for the discover command
+- `cmd/discover.go` - ✅ New CLI command for linked post discovery functionality
+- `cmd/discover_test.go` - ✅ Unit tests for the discover command
 - `lib/link_extractor.go` - Core logic for extracting Substack links from HTML content
 - `lib/link_extractor_test.go` - Unit tests for link extraction functionality
 - `lib/post_tracker.go` - Logic for tracking downloaded posts and detecting duplicates
@@ -19,12 +19,12 @@
 ## Tasks
 
 - [ ] 1.0 Create CLI Command Structure for Link Discovery
-  - [ ] 1.1 Create `cmd/discover.go` with basic cobra command structure
-  - [ ] 1.2 Add CLI flags that reuse existing patterns: `--output`, `--format`, `--url` (for single post discovery)
-  - [ ] 1.3 Add new flags for discovery modes: `--mode` (manual, auto, batch)
-  - [ ] 1.4 Register the discover command in `cmd/root.go`
-  - [ ] 1.5 Implement command validation and help text
-  - [ ] 1.6 Add basic command structure tests in `cmd/discover_test.go`
+  - [x] 1.1 Create `cmd/discover.go` with basic cobra command structure
+  - [x] 1.2 Add CLI flags that reuse existing patterns: `--output`, `--format`, `--url` (for single post discovery)
+  - [x] 1.3 Add new flags for discovery modes: `--mode` (manual, auto, batch)
+  - [x] 1.4 Register the discover command in `cmd/root.go`
+  - [x] 1.5 Implement command validation and help text
+  - [x] 1.6 Add basic command structure tests in `cmd/discover_test.go`
 
 - [ ] 2.0 Implement HTML Content Parsing and Link Extraction
   - [ ] 2.1 Create `lib/link_extractor.go` with HTML parsing functionality
