@@ -9,7 +9,7 @@ import (
 )
 
 func TestImageLocalizer_sanitizeFilename(t *testing.T) {
-	il := &ImageDownloader{}
+	id := &ImageDownloader{}
 
 	tests := []struct {
 		input    string
@@ -27,13 +27,13 @@ func TestImageLocalizer_sanitizeFilename(t *testing.T) {
 	}
 
 	for _, test := range tests {
-		result := il.sanitizeFilename(test.input)
+		result := id.sanitizeFilename(test.input)
 		assert.Equal(t, test.expected, result, "Failed for input: %s", test.input)
 	}
 }
 
 func TestImageLocalizer_extractImageURLs(t *testing.T) {
-	il := &ImageDownloader{}
+	id := &ImageDownloader{}
 
 	// Test HTML with various image sources
 	htmlContent := `
@@ -51,7 +51,7 @@ func TestImageLocalizer_extractImageURLs(t *testing.T) {
 	doc, err := goquery.NewDocumentFromReader(strings.NewReader(htmlContent))
 	assert.NoError(t, err)
 
-	urls := il.extractImageURLs(doc)
+	urls := id.extractImageURLs(doc)
 
 	expected := []string{
 		"https://example.com/image1.jpg",
@@ -64,7 +64,7 @@ func TestImageLocalizer_extractImageURLs(t *testing.T) {
 }
 
 func TestImageLocalizer_generateUniqueFilename(t *testing.T) {
-	il := &ImageDownloader{}
+	id := &ImageDownloader{}
 
 	tests := []struct {
 		url      string
@@ -89,7 +89,7 @@ func TestImageLocalizer_generateUniqueFilename(t *testing.T) {
 	}
 
 	for _, test := range tests {
-		result := il.generateUniqueFilename(test.url)
+		result := id.generateUniqueFilename(test.url)
 
 		// All results should have a hash prefix
 		assert.True(t, len(result) > 8, "Filename should have hash prefix")
@@ -104,14 +104,14 @@ func TestImageLocalizer_generateUniqueFilename(t *testing.T) {
 }
 
 func TestImageLocalizer_createImageMappings(t *testing.T) {
-	il := &ImageDownloader{}
+	id := &ImageDownloader{}
 
 	urls := []string{
 		"https://example.com/image1.jpg",
 		"https://example.com/image2.png",
 	}
 
-	mappings := il.createImageMappings(urls, "/test/images")
+	mappings := id.createImageMappings(urls, "/test/images")
 
 	assert.Len(t, mappings, 2)
 
@@ -125,7 +125,7 @@ func TestImageLocalizer_createImageMappings(t *testing.T) {
 }
 
 func TestImageLocalizer_createPostDirectory(t *testing.T) {
-	il := &ImageDownloader{}
+	id := &ImageDownloader{}
 
 	post := Post{
 		Title: "Test Post Title",
@@ -135,7 +135,7 @@ func TestImageLocalizer_createPostDirectory(t *testing.T) {
 	// Use a temp directory for testing
 	tempDir := t.TempDir()
 
-	result := il.createPostDirectory(post, tempDir)
+	result := id.createPostDirectory(post, tempDir)
 
 	// Should contain the sanitized title
 	assert.Contains(t, result, "Test Post Title")

@@ -48,9 +48,9 @@ func NewImageDownloader(fetcher *Fetcher) *ImageDownloader {
 }
 
 // DownloadImages processes a post to download all images and create an offline-readable version.
-func (il *ImageDownloader) DownloadImages(ctx context.Context, post Post, outputDir string) (*DownloadResult, error) {
+func (id *ImageDownloader) DownloadImages(ctx context.Context, post Post, outputDir string) (*DownloadResult, error) {
 	// Create post directory using sanitized post name
-	postDir := il.createPostDirectory(post, outputDir)
+	postDir := id.createPostDirectory(post, outputDir)
 
 	// Create images subdirectory
 	imagesDir := filepath.Join(postDir, "images")
@@ -60,7 +60,7 @@ func (il *ImageDownloader) DownloadImages(ctx context.Context, post Post, output
 
 	// Save original HTML
 	originalHTMLPath := filepath.Join(postDir, "original.html")
-	if err := il.saveOriginalHTML(post, originalHTMLPath); err != nil {
+	if err := id.saveOriginalHTML(post, originalHTMLPath); err != nil {
 		return nil, fmt.Errorf("failed to save original HTML: %w", err)
 	}
 
@@ -71,12 +71,12 @@ func (il *ImageDownloader) DownloadImages(ctx context.Context, post Post, output
 	}
 
 	// Find all image URLs
-	imageURLs := il.extractImageURLs(doc)
+	imageURLs := id.extractImageURLs(doc)
 
 	if len(imageURLs) == 0 {
 		// No images found, just save the original HTML as index.html
 		modifiedHTMLPath := filepath.Join(postDir, "index.html")
-		if err := il.saveModifiedHTML(post, modifiedHTMLPath, nil); err != nil {
+		if err := id.saveModifiedHTML(post, modifiedHTMLPath, nil); err != nil {
 			return nil, fmt.Errorf("failed to save modified HTML: %w", err)
 		}
 
@@ -91,7 +91,7 @@ func (il *ImageDownloader) DownloadImages(ctx context.Context, post Post, output
 	}
 
 	// Create image mappings
-	imageMappings := il.createImageMappings(imageURLs, imagesDir)
+	imageMappings := id.createImageMappings(imageURLs, imagesDir)
 
 	// Download images with progress bar
 	bar := progressbar.NewOptions(len(imageMappings),
@@ -99,11 +99,11 @@ func (il *ImageDownloader) DownloadImages(ctx context.Context, post Post, output
 		progressbar.OptionSetDescription("downloading images"),
 		progressbar.OptionShowCount())
 
-	downloaded, failed := il.downloadImages(ctx, imageMappings, bar)
+	downloaded, failed := id.downloadImages(ctx, imageMappings, bar)
 
 	// Modify HTML with local image references
 	modifiedHTMLPath := filepath.Join(postDir, "index.html")
-	if err := il.saveModifiedHTML(post, modifiedHTMLPath, imageMappings); err != nil {
+	if err := id.saveModifiedHTML(post, modifiedHTMLPath, imageMappings); err != nil {
 		return nil, fmt.Errorf("failed to save modified HTML: %w", err)
 	}
 
@@ -118,7 +118,7 @@ func (il *ImageDownloader) DownloadImages(ctx context.Context, post Post, output
 }
 
 // createPostDirectory creates a directory for the post using sanitized title/slug.
-func (il *ImageDownloader) createPostDirectory(post Post, outputDir string) string {
+func (id *ImageDownloader) createPostDirectory(post Post, outputDir string) string {
 	// Create a safe directory name using title or slug
 	dirName := post.Title
 	if dirName == "" {
@@ -126,7 +126,7 @@ func (il *ImageDownloader) createPostDirectory(post Post, outputDir string) stri
 	}
 
 	// Sanitize the directory name
-	dirName = il.sanitizeFilename(dirName)
+	dirName = id.sanitizeFilename(dirName)
 
 	postDir := filepath.Join(outputDir, dirName)
 
@@ -151,7 +151,7 @@ func (il *ImageDownloader) createPostDirectory(post Post, outputDir string) stri
 }
 
 // sanitizeFilename removes or replaces characters that are not safe for filenames.
-func (il *ImageDownloader) sanitizeFilename(filename string) string {
+func (id *ImageDownloader) sanitizeFilename(filename string) string {
 	// Replace problematic characters with underscores
 	reg := regexp.MustCompile(`[<>:"/\\|?*\r\n\t]`)
 	filename = reg.ReplaceAllString(filename, "_")
@@ -173,13 +173,13 @@ func (il *ImageDownloader) sanitizeFilename(filename string) string {
 }
 
 // saveOriginalHTML saves the original HTML content to a file.
-func (il *ImageDownloader) saveOriginalHTML(post Post, path string) error {
+func (id *ImageDownloader) saveOriginalHTML(post Post, path string) error {
 	htmlContent := post.ToHTML(true) // Include title
 	return os.WriteFile(path, []byte(htmlContent), 0644)
 }
 
 // extractImageURLs finds all image URLs in the HTML document.
-func (il *ImageDownloader) extractImageURLs(doc *goquery.Document) []string {
+func (id *ImageDownloader) extractImageURLs(doc *goquery.Document) []string {
 	var urls []string
 	seen := make(map[string]bool)
 
@@ -210,11 +210,11 @@ func (il *ImageDownloader) extractImageURLs(doc *goquery.Document) []string {
 }
 
 // createImageMappings creates mappings from original URLs to local file paths.
-func (il *ImageDownloader) createImageMappings(urls []string, imagesDir string) []*ImageMapping {
+func (id *ImageDownloader) createImageMappings(urls []string, imagesDir string) []*ImageMapping {
 	mappings := make([]*ImageMapping, len(urls))
 
 	for i, url := range urls {
-		filename := il.generateUniqueFilename(url)
+		filename := id.generateUniqueFilename(url)
 		localPath := filepath.Join(imagesDir, filename)
 
 		mappings[i] = &ImageMapping{
@@ -229,11 +229,11 @@ func (il *ImageDownloader) createImageMappings(urls []string, imagesDir string) 
 }
 
 // generateUniqueFilename generates a unique filename for an image URL.
-func (il *ImageDownloader) generateUniqueFilename(imageURL string) string {
+func (id *ImageDownloader) generateUniqueFilename(imageURL string) string {
 	// Parse URL to get the original filename
 	u, err := url.Parse(imageURL)
 	if err != nil {
-		return il.hashFilename(imageURL)
+		return id.hashFilename(imageURL)
 	}
 
 	// Extract filename from path
@@ -241,11 +241,11 @@ func (il *ImageDownloader) generateUniqueFilename(imageURL string) string {
 
 	// If no extension or filename, generate from hash
 	if filename == "" || filename == "." || !strings.Contains(filename, ".") {
-		return il.hashFilename(imageURL)
+		return id.hashFilename(imageURL)
 	}
 
 	// Ensure the filename is safe
-	filename = il.sanitizeFilename(filename)
+	filename = id.sanitizeFilename(filename)
 
 	// Add hash prefix to avoid collisions
 	hash := fmt.Sprintf("%x", md5.Sum([]byte(imageURL)))[:8]
@@ -256,13 +256,13 @@ func (il *ImageDownloader) generateUniqueFilename(imageURL string) string {
 }
 
 // hashFilename creates a filename based on the URL hash.
-func (il *ImageDownloader) hashFilename(imageURL string) string {
+func (id *ImageDownloader) hashFilename(imageURL string) string {
 	hash := fmt.Sprintf("%x", md5.Sum([]byte(imageURL)))
 	return fmt.Sprintf("%s.jpg", hash[:16]) // Default to .jpg
 }
 
 // downloadImages downloads all images concurrently and updates the mappings.
-func (il *ImageDownloader) downloadImages(ctx context.Context, mappings []*ImageMapping, bar *progressbar.ProgressBar) (downloaded, failed int) {
+func (id *ImageDownloader) downloadImages(ctx context.Context, mappings []*ImageMapping, bar *progressbar.ProgressBar) (downloaded, failed int) {
 	// Extract URLs for batch download
 	urls := make([]string, len(mappings))
 	urlToMapping := make(map[string]*ImageMapping)
@@ -273,7 +273,7 @@ func (il *ImageDownloader) downloadImages(ctx context.Context, mappings []*Image
 	}
 
 	// Download images using the fetcher
-	for result := range il.fetcher.FetchURLs(ctx, urls) {
+	for result := range id.fetcher.FetchURLs(ctx, urls) {
 		mapping := urlToMapping[result.Url]
 		bar.Add(1)
 
@@ -284,7 +284,7 @@ func (il *ImageDownloader) downloadImages(ctx context.Context, mappings []*Image
 		}
 
 		// Save the image
-		if err := il.saveImage(result.Body, mapping.LocalPath); err != nil {
+		if err := id.saveImage(result.Body, mapping.LocalPath); err != nil {
 			mapping.Error = err
 			failed++
 		} else {
@@ -299,7 +299,7 @@ func (il *ImageDownloader) downloadImages(ctx context.Context, mappings []*Image
 }
 
 // saveImage saves an image from a ReadCloser to a file.
-func (il *ImageDownloader) saveImage(body io.ReadCloser, path string) error {
+func (id *ImageDownloader) saveImage(body io.ReadCloser, path string) error {
 	file, err := os.Create(path)
 	if err != nil {
 		return err
@@ -311,7 +311,7 @@ func (il *ImageDownloader) saveImage(body io.ReadCloser, path string) error {
 }
 
 // saveModifiedHTML saves the HTML with modified image references.
-func (il *ImageDownloader) saveModifiedHTML(post Post, path string, mappings []*ImageMapping) error {
+func (id *ImageDownloader) saveModifiedHTML(post Post, path string, mappings []*ImageMapping) error {
 	htmlContent := post.ToHTML(true) // Include title
 
 	if mappings != nil {
