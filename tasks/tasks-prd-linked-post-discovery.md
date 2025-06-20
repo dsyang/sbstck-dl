@@ -6,7 +6,7 @@
 - `lib/link_extractor_test.go` - ✅ Unit tests for link extraction functionality
 - `lib/post_tracker.go` - ✅ Logic for tracking downloaded posts and detecting duplicates
 - `lib/post_tracker_test.go` - ✅ Unit tests for post tracking functionality
-- `cmd/download.go` - Modify to support optional automatic link discovery integration
+- `cmd/download.go` - ✅ Modify to support optional automatic link discovery integration
 - `lib/utils.go` - Extend existing utilities if needed for URL parsing and file operations
 
 ### Notes
@@ -52,10 +52,10 @@
   - [x] 4.5 Implement verbose output mode integration (using existing `verbose` flag)
   - [x] 4.6 Add summary statistics (total links found, duplicates filtered, new posts available)
 
-- [ ] 5.0 Integrate Configurable Execution Modes
-  - [ ] 5.1 Implement manual execution mode (standalone `discover` command)
-  - [ ] 5.2 Add automatic execution integration in `cmd/download.go` (post-download hook)
-  - [ ] 5.3 Implement batch execution mode for processing entire output directories
-  - [ ] 5.4 Add configuration flag handling for execution modes
-  - [ ] 5.5 Create integration tests for different execution modes
-  - [ ] 5.6 Update existing download command to optionally trigger discovery
+- [x] 5.0 Integrate Configurable Execution Modes
+  - [x] 5.1 Implement manual execution mode (standalone `discover` command)
+  - [x] 5.2 Add automatic execution integration in `cmd/download.go` (post-download hook)
+  - [x] 5.3 Implement batch execution mode for processing entire output directories
+  - [x] 5.4 Add configuration flag handling for execution modes
+  - [x] 5.5 Create integration tests for different execution modes
+  - [x] 5.6 Update existing download command to optionally trigger discovery
