@@ -1,0 +1,12 @@
+---
+description:
+globs:
+alwaysApply: false
+---
+Lets create a plan to add new functionality to this program. The functionality I'd like to add will be in <FUNCTIONALITY>
+
+Please think hard about how to build this and list out the steps we will need to take one by one.
+
+Save this plan into a with this new plan? For the implementation steps, number each step and substep like:
+1. URL processing
+1.1 Add function...
