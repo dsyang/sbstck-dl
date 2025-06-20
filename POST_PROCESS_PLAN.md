@@ -11,7 +11,6 @@ Create a `post-process` command that reads HTML files and extracts links to othe
 - **Optional flags**:
   - `--file`: Specific file in folder to process (if not provided, process all HTML files)
   - `--dry-run, -d`: Print what would be processed without actual processing
-- Also support the global `count` flag that is specified by the root command.
 
 ## Implementation Steps
 

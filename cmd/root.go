@@ -116,6 +116,7 @@ func init() {
 	rootCmd.AddCommand(downloadCmd)
 	rootCmd.AddCommand(downloadWithImagesCmd)
 	rootCmd.AddCommand(listCmd)
+	rootCmd.AddCommand(postProcessCmd)
 	rootCmd.AddCommand(versionCmd)
 }
 
