@@ -114,7 +114,6 @@ func init() {
 	rootCmd.MarkFlagsRequiredTogether("cookie_name", "cookie_val")
 
 	rootCmd.AddCommand(downloadCmd)
-	rootCmd.AddCommand(downloadWithImagesCmd)
 	rootCmd.AddCommand(listCmd)
 	rootCmd.AddCommand(postProcessCmd)
 	rootCmd.AddCommand(versionCmd)

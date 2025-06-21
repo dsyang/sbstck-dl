@@ -245,7 +245,7 @@ func extractSlugFromURL(url string) string {
 }
 
 // ConvertDateTime converts a datetime string to the format used in filenames.
-// This function is used by both the download and download-with-images commands.
+// This function is used by both the download and post-process offline commands.
 func ConvertDateTime(datetime string) string {
 	// Parse the datetime string
 	parsedTime, err := time.Parse(time.RFC3339, datetime)
