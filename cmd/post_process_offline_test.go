@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/alexferrari88/sbstck-dl/lib"
 )
 
 func TestExtractSlugFromFilename(t *testing.T) {
@@ -21,9 +23,9 @@ func TestExtractSlugFromFilename(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.filename, func(t *testing.T) {
-			result := extractSlugFromFilename(tt.filename)
+			result := lib.ExtractSlugFromFilename(tt.filename)
 			if result != tt.expected {
-				t.Errorf("extractSlugFromFilename(%q) = %q, want %q", tt.filename, result, tt.expected)
+				t.Errorf("ExtractSlugFromFilename(%q) = %q, want %q", tt.filename, result, tt.expected)
 			}
 		})
 	}
@@ -40,9 +42,9 @@ func TestExtractDateFromFilename(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.filename, func(t *testing.T) {
-			result := extractDateFromFilename(tt.filename)
+			result := lib.ExtractDateFromFilename(tt.filename)
 			if result != tt.expectedDate {
-				t.Errorf("extractDateFromFilename(%q) = %q, want %q", tt.filename, result, tt.expectedDate)
+				t.Errorf("ExtractDateFromFilename(%q) = %q, want %q", tt.filename, result, tt.expectedDate)
 			}
 		})
 	}

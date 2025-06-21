@@ -5,7 +5,6 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"time"
 
@@ -76,6 +75,20 @@ For each HTML file, the output will be organized as:
 
 		if verbose {
 			fmt.Printf("Found %d HTML files\n", len(htmlFiles))
+		}
+
+		// Filter out existing posts (skip files that have already been processed)
+		htmlFiles, err = lib.FilterExistingHTMLFiles(htmlFiles, processFolder, processUrl)
+		if err != nil {
+			if verbose {
+				fmt.Printf("Error filtering existing posts: %v\n", err)
+			}
+		}
+		if len(htmlFiles) == 0 {
+			if verbose {
+				fmt.Println("No new HTML files to process (all already processed)")
+			}
+			return
 		}
 
 		// Apply count limit if specified (similar to download command)
@@ -258,10 +271,10 @@ func convertHTMLFileToPost(htmlFilePath, baseURL string) (lib.Post, error) {
 	filename := strings.TrimSuffix(basename, filepath.Ext(basename))
 
 	// Try to extract slug from filename pattern (date_slug or just slug)
-	slug := extractSlugFromFilename(filename)
+	slug := lib.ExtractSlugFromFilename(filename)
 
 	// Extract date from filename if present
-	postDate := extractDateFromFilename(filename)
+	postDate := lib.ExtractDateFromFilename(filename)
 
 	// Construct canonical URL
 	canonicalURL := ""
@@ -277,40 +290,6 @@ func convertHTMLFileToPost(htmlFilePath, baseURL string) (lib.Post, error) {
 		CanonicalUrl: canonicalURL,
 		Type:         "newsletter",
 	}, nil
-}
-
-// extractSlugFromFilename extracts slug from filename patterns like "20231215_142030_my-post-slug" or "my-post-slug"
-func extractSlugFromFilename(filename string) string {
-	// Pattern for date prefix: YYYYMMDD_HHMMSS_slug
-	datePattern := regexp.MustCompile(`^\d{8}_\d{6}_(.+)$`)
-	if matches := datePattern.FindStringSubmatch(filename); len(matches) > 1 {
-		return matches[1]
-	}
-
-	// If no date pattern, use the filename as slug
-	return filename
-}
-
-// extractDateFromFilename extracts date from filename patterns like "20231215_142030_slug"
-func extractDateFromFilename(filename string) string {
-	// Pattern for date prefix: YYYYMMDD_HHMMSS
-	datePattern := regexp.MustCompile(`^(\d{8}_\d{6})_`)
-	if matches := datePattern.FindStringSubmatch(filename); len(matches) > 1 {
-		dateStr := matches[1]
-		// Convert to RFC3339 format: YYYYMMDD_HHMMSS -> YYYY-MM-DDTHH:MM:SSZ
-		if len(dateStr) == 15 { // YYYYMMDD_HHMMSS
-			year := dateStr[0:4]
-			month := dateStr[4:6]
-			day := dateStr[6:8]
-			hour := dateStr[9:11]
-			minute := dateStr[11:13]
-			second := dateStr[13:15]
-			return fmt.Sprintf("%s-%s-%sT%s:%s:%sZ", year, month, day, hour, minute, second)
-		}
-	}
-
-	// If no date found, return current time
-	return time.Now().Format(time.RFC3339)
 }
 
 func init() {

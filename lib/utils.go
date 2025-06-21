@@ -90,6 +90,114 @@ func FilterExistingPostsWithImages(urls []string, outputFolder string) ([]string
 	return filteredURLs, nil
 }
 
+// FilterExistingHTMLFiles filters out HTML files that would create directories that already exist.
+// This function is used by the post-process offline command to skip already processed HTML files.
+func FilterExistingHTMLFiles(htmlFiles []string, outputFolder string, baseURL string) ([]string, error) {
+	var filteredFiles []string
+
+	for _, htmlFile := range htmlFiles {
+		// Extract the expected directory name for this HTML file
+		basename := filepath.Base(htmlFile)
+		filename := strings.TrimSuffix(basename, filepath.Ext(basename))
+
+		// Extract slug from filename using the same logic as post-process offline
+		slug := ExtractSlugFromFilename(filename)
+
+		// Extract date from filename if present
+		postDate := ExtractDateFromFilename(filename)
+
+		// Generate expected directory name using the same logic as ImageDownloader.createPostDirectory
+		dirName := slug
+		if dirName == "" {
+			// Fallback to filename if slug is empty
+			dirName = filename
+		}
+
+		// Sanitize the directory name
+		dirName = sanitizeFilename(dirName)
+
+		// Add date prefix if available
+		datePrefix := ConvertDateTime(postDate)
+		if datePrefix != "" {
+			dirName = fmt.Sprintf("%s_%s", datePrefix, dirName)
+		}
+
+		// Check if directory already exists and contains index.html
+		expectedDir := filepath.Join(outputFolder, dirName)
+		if dirExists, err := checkPostDirectoryExists(expectedDir); err != nil {
+			// If there's an error checking, include the file (better to process than skip)
+			filteredFiles = append(filteredFiles, htmlFile)
+			continue
+		} else if !dirExists {
+			// Directory doesn't exist, include the file
+			filteredFiles = append(filteredFiles, htmlFile)
+		}
+		// If directory exists, skip this file (already processed)
+	}
+
+	return filteredFiles, nil
+}
+
+// checkPostDirectoryExists checks if a post directory exists and contains index.html
+func checkPostDirectoryExists(dirPath string) (bool, error) {
+	// Check if directory exists
+	if info, err := os.Stat(dirPath); err != nil {
+		if os.IsNotExist(err) {
+			return false, nil // Directory doesn't exist
+		}
+		return false, err // Other error
+	} else if !info.IsDir() {
+		return false, nil // Path exists but is not a directory
+	}
+
+	// Check if index.html exists in the directory
+	indexPath := filepath.Join(dirPath, "index.html")
+	if _, err := os.Stat(indexPath); err != nil {
+		if os.IsNotExist(err) {
+			return false, nil // Directory exists but no index.html
+		}
+		return false, err // Other error
+	}
+
+	return true, nil // Directory exists and contains index.html
+}
+
+// ExtractSlugFromFilename extracts slug from filename patterns like "20231215_142030_my-post-slug" or "my-post-slug"
+// This is exported so it can be used by the post-process offline command and other utilities
+func ExtractSlugFromFilename(filename string) string {
+	// Pattern for date prefix: YYYYMMDD_HHMMSS_slug
+	datePattern := regexp.MustCompile(`^\d{8}_\d{6}_(.+)$`)
+	if matches := datePattern.FindStringSubmatch(filename); len(matches) > 1 {
+		return matches[1]
+	}
+
+	// If no date pattern, use the filename as slug
+	return filename
+}
+
+// ExtractDateFromFilename extracts date from filename patterns like "20231215_142030_slug"
+// This is exported so it can be used by the post-process offline command and other utilities
+func ExtractDateFromFilename(filename string) string {
+	// Pattern for date prefix: YYYYMMDD_HHMMSS
+	datePattern := regexp.MustCompile(`^(\d{8}_\d{6})_`)
+	if matches := datePattern.FindStringSubmatch(filename); len(matches) > 1 {
+		dateStr := matches[1]
+		// Convert to RFC3339 format: YYYYMMDD_HHMMSS -> YYYY-MM-DDTHH:MM:SSZ
+		if len(dateStr) == 15 { // YYYYMMDD_HHMMSS
+			year := dateStr[0:4]
+			month := dateStr[4:6]
+			day := dateStr[6:8]
+			hour := dateStr[9:11]
+			minute := dateStr[11:13]
+			second := dateStr[13:15]
+			return fmt.Sprintf("%s-%s-%sT%s:%s:%sZ", year, month, day, hour, minute, second)
+		}
+	}
+
+	// If no date found, return current time
+	return time.Now().Format(time.RFC3339)
+}
+
 // sanitizeFilename removes or replaces characters that are not safe for filenames.
 // This is a duplicate of the function in image_localizer.go for reusability.
 func sanitizeFilename(filename string) string {
