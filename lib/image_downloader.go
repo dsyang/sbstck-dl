@@ -48,7 +48,7 @@ func NewImageDownloader(fetcher *Fetcher) *ImageDownloader {
 }
 
 // DownloadImages processes a post to download all images and create an offline-readable version.
-func (id *ImageDownloader) DownloadImages(ctx context.Context, post Post, outputDir string) (*DownloadResult, error) {
+func (id *ImageDownloader) DownloadImages(ctx context.Context, post Post, outputDir string, skipOriginalHTML bool) (*DownloadResult, error) {
 	// Create post directory using sanitized post name
 	postDir := id.createPostDirectory(post, outputDir)
 
@@ -58,10 +58,13 @@ func (id *ImageDownloader) DownloadImages(ctx context.Context, post Post, output
 		return nil, fmt.Errorf("failed to create images directory: %w", err)
 	}
 
-	// Save original HTML
-	originalHTMLPath := filepath.Join(postDir, "original.html")
-	if err := id.saveOriginalHTML(post, originalHTMLPath); err != nil {
-		return nil, fmt.Errorf("failed to save original HTML: %w", err)
+	// Save original HTML only if not skipped
+	originalHTMLPath := ""
+	if !skipOriginalHTML {
+		originalHTMLPath = filepath.Join(postDir, "original.html")
+		if err := id.saveOriginalHTML(post, originalHTMLPath); err != nil {
+			return nil, fmt.Errorf("failed to save original HTML: %w", err)
+		}
 	}
 
 	// Parse HTML and discover images
@@ -74,7 +77,7 @@ func (id *ImageDownloader) DownloadImages(ctx context.Context, post Post, output
 	imageURLs := id.extractImageURLs(doc)
 
 	if len(imageURLs) == 0 {
-		// No images found, just save the original HTML as index.html
+		// No images found, just save the modified HTML as index.html
 		modifiedHTMLPath := filepath.Join(postDir, "index.html")
 		if err := id.saveModifiedHTML(post, modifiedHTMLPath, nil); err != nil {
 			return nil, fmt.Errorf("failed to save modified HTML: %w", err)

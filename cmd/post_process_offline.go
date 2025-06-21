@@ -21,12 +21,11 @@ var offlineCmd = &cobra.Command{
 
 This command reads HTML files from the specified folder and processes them to:
 - Download all images referenced in the HTML
-- Create a directory structure for each post with original.html, index.html, and images/
+- Create a directory structure for each post with index.html and images/
 - Modify HTML to reference local images
 
 For each HTML file, the output will be organized as:
   <post-name>/
-    ├── original.html    # Copy of the original HTML file
     ├── index.html       # Modified HTML with local image references
     └── images/         # Directory containing downloaded images
         ├── image1.jpg
@@ -143,8 +142,8 @@ For each HTML file, the output will be organized as:
 				fmt.Printf("Post slug: %s\n", post.Slug)
 			}
 
-			// Process the post with image download
-			result, err := localizer.DownloadImages(ctx, post, processFolder)
+			// Process the post with image download (skip original HTML since we already have it)
+			result, err := localizer.DownloadImages(ctx, post, processFolder, true)
 			if err != nil {
 				if verbose {
 					fmt.Printf("Error downloading images for file %s: %v\n", htmlFile, err)
