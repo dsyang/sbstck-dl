@@ -97,6 +97,11 @@ For each HTML file, the output will be organized as:
 				continue
 			}
 
+			if verbose {
+				fmt.Printf("Post title: %s\n", post.Title)
+				fmt.Printf("Post slug: %s\n", post.Slug)
+			}
+
 			// Process the post with image download
 			result, err := localizer.DownloadImages(ctx, post, processFolder)
 			if err != nil {

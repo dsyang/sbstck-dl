@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/cenkalti/backoff/v4"
-	"golang.org/x/sync/errgroup"
 	"golang.org/x/time/rate"
 )
 
@@ -179,40 +178,48 @@ func (f *Fetcher) FetchURLs(ctx context.Context, urls []string) <-chan FetchResu
 	// Use a smaller buffer to reduce memory footprint
 	results := make(chan FetchResult, min(len(urls), f.MaxWorkers*2))
 
-	g, ctx := errgroup.WithContext(ctx)
-
-	// Use a semaphore to limit concurrency
-	sem := make(chan struct{}, f.MaxWorkers)
-
-	for _, u := range urls {
-		u := u // Capture the variable
-		g.Go(func() error {
-			select {
-			case sem <- struct{}{}: // Acquire semaphore
-				defer func() { <-sem }() // Release semaphore
-			case <-ctx.Done():
-				return ctx.Err()
-			}
-
-			body, err := f.FetchURL(ctx, u)
-
-			select {
-			case results <- FetchResult{Url: u, Body: body, Error: err}:
-				return nil
-			case <-ctx.Done():
-				// Close body if context was canceled to prevent leaks
-				if body != nil {
-					body.Close()
-				}
-				return ctx.Err()
-			}
-		})
-	}
-
-	// Close the results channel when all goroutines complete
+	// Use regular goroutines with WaitGroup instead of errgroup.WithContext
+	// because we want all downloads to complete independently
 	go func() {
-		g.Wait()
-		close(results)
+		defer close(results)
+
+		// Use a semaphore to limit concurrency
+		sem := make(chan struct{}, f.MaxWorkers)
+
+		// Channel to collect goroutine completion
+		done := make(chan struct{}, len(urls))
+
+		for _, u := range urls {
+			u := u // Capture the variable
+			go func() {
+				defer func() { done <- struct{}{} }()
+
+				select {
+				case sem <- struct{}{}: // Acquire semaphore
+					defer func() { <-sem }() // Release semaphore
+				case <-ctx.Done():
+					results <- FetchResult{Url: u, Body: nil, Error: ctx.Err()}
+					return
+				}
+
+				body, err := f.FetchURL(ctx, u)
+
+				select {
+				case results <- FetchResult{Url: u, Body: body, Error: err}:
+				case <-ctx.Done():
+					// Close body if context was canceled to prevent leaks
+					if body != nil {
+						body.Close()
+					}
+					results <- FetchResult{Url: u, Body: nil, Error: ctx.Err()}
+				}
+			}()
+		}
+
+		// Wait for all goroutines to complete
+		for i := 0; i < len(urls); i++ {
+			<-done
+		}
 	}()
 
 	return results
