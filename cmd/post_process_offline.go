@@ -142,8 +142,8 @@ For each HTML file, the output will be organized as:
 				fmt.Printf("Post slug: %s\n", post.Slug)
 			}
 
-			// Process the post with image download (skip original HTML since we already have it)
-			result, err := localizer.DownloadImages(ctx, post, processFolder, true)
+			// Process the post with image download
+			result, err := localizer.DownloadImages(ctx, post, processFolder)
 			if err != nil {
 				if verbose {
 					fmt.Printf("Error downloading images for file %s: %v\n", htmlFile, err)

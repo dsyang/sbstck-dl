@@ -26,7 +26,6 @@ type DownloadResult struct {
 	PostDirectory    string
 	ImagesDownloaded int
 	ImagesFailed     int
-	OriginalHTMLPath string
 	ModifiedHTMLPath string
 	ImagesDirectory  string
 }
@@ -48,7 +47,7 @@ func NewImageDownloader(fetcher *Fetcher) *ImageDownloader {
 }
 
 // DownloadImages processes a post to download all images and create an offline-readable version.
-func (id *ImageDownloader) DownloadImages(ctx context.Context, post Post, outputDir string, skipOriginalHTML bool) (*DownloadResult, error) {
+func (id *ImageDownloader) DownloadImages(ctx context.Context, post Post, outputDir string) (*DownloadResult, error) {
 	// Create post directory using sanitized post name
 	postDir := id.createPostDirectory(post, outputDir)
 
@@ -56,15 +55,6 @@ func (id *ImageDownloader) DownloadImages(ctx context.Context, post Post, output
 	imagesDir := filepath.Join(postDir, "images")
 	if err := os.MkdirAll(imagesDir, 0755); err != nil {
 		return nil, fmt.Errorf("failed to create images directory: %w", err)
-	}
-
-	// Save original HTML only if not skipped
-	originalHTMLPath := ""
-	if !skipOriginalHTML {
-		originalHTMLPath = filepath.Join(postDir, "original.html")
-		if err := id.saveOriginalHTML(post, originalHTMLPath); err != nil {
-			return nil, fmt.Errorf("failed to save original HTML: %w", err)
-		}
 	}
 
 	// Parse HTML and discover images
@@ -87,7 +77,6 @@ func (id *ImageDownloader) DownloadImages(ctx context.Context, post Post, output
 			PostDirectory:    postDir,
 			ImagesDownloaded: 0,
 			ImagesFailed:     0,
-			OriginalHTMLPath: originalHTMLPath,
 			ModifiedHTMLPath: modifiedHTMLPath,
 			ImagesDirectory:  imagesDir,
 		}, nil
@@ -114,7 +103,6 @@ func (id *ImageDownloader) DownloadImages(ctx context.Context, post Post, output
 		PostDirectory:    postDir,
 		ImagesDownloaded: downloaded,
 		ImagesFailed:     failed,
-		OriginalHTMLPath: originalHTMLPath,
 		ModifiedHTMLPath: modifiedHTMLPath,
 		ImagesDirectory:  imagesDir,
 	}, nil
@@ -180,12 +168,6 @@ func (id *ImageDownloader) sanitizeFilename(filename string) string {
 	}
 
 	return filename
-}
-
-// saveOriginalHTML saves the original HTML content to a file.
-func (id *ImageDownloader) saveOriginalHTML(post Post, path string) error {
-	htmlContent := post.ToHTML(true) // Include title
-	return os.WriteFile(path, []byte(htmlContent), 0644)
 }
 
 // extractImageURLs finds all image URLs in the HTML document.
