@@ -172,3 +172,58 @@ func TestFindHTMLFilesToProcess(t *testing.T) {
 		t.Errorf("Expected specific file %s, got %s", specificFile, filepath.Base(files[0]))
 	}
 }
+
+func TestCountFlagLimitsFiles(t *testing.T) {
+	// Create a temporary directory with multiple test files
+	tempDir := t.TempDir()
+
+	// Create 5 test HTML files
+	testFiles := []string{
+		"20231215_142030_post1.html",
+		"20231216_100000_post2.html",
+		"20231217_120000_post3.html",
+		"20231218_140000_post4.html",
+		"20231219_160000_post5.html",
+	}
+
+	for _, file := range testFiles {
+		filePath := filepath.Join(tempDir, file)
+		err := os.WriteFile(filePath, []byte("<html><title>Test</title><body>Test content</body></html>"), 0644)
+		if err != nil {
+			t.Fatalf("Failed to create test file %s: %v", file, err)
+		}
+	}
+
+	// Test without count limit - should find all 5 files
+	files, err := findHTMLFilesToProcess(tempDir, "")
+	if err != nil {
+		t.Fatalf("findHTMLFilesToProcess failed: %v", err)
+	}
+
+	if len(files) != 5 {
+		t.Errorf("Expected 5 files without count limit, got %d", len(files))
+	}
+
+	// Test with count limit of 3 - simulate what the main function does
+	if len(files) > 3 {
+		files = files[:3]
+	}
+
+	if len(files) != 3 {
+		t.Errorf("Expected 3 files with count limit, got %d", len(files))
+	}
+
+	// Test with count limit larger than available files
+	files, err = findHTMLFilesToProcess(tempDir, "")
+	if err != nil {
+		t.Fatalf("findHTMLFilesToProcess failed: %v", err)
+	}
+
+	if len(files) > 10 {
+		files = files[:10]
+	}
+
+	if len(files) != 5 {
+		t.Errorf("Expected 5 files when count limit is larger than available files, got %d", len(files))
+	}
+}

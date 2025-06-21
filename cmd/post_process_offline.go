@@ -37,8 +37,24 @@ For each HTML file, the output will be organized as:
 		startTime := time.Now()
 
 		if processDryRun {
-			fmt.Printf("Dry run mode - would process HTML files in: %s\n", processFolder)
+			// Find HTML files to process for dry run
+			htmlFiles, err := findHTMLFilesToProcess(processFolder, processFile)
+			if err != nil {
+				log.Fatalf("Failed to find HTML files: %v", err)
+			}
+
+			// Apply count limit for dry run as well
+			if count > 0 && len(htmlFiles) > count {
+				htmlFiles = htmlFiles[:count]
+			}
+
+			fmt.Printf("Dry run mode - would process %d HTML files in: %s\n", len(htmlFiles), processFolder)
 			return
+		}
+
+		// Warning for count flag with specific file (similar to download command)
+		if processFile != "" && count > 0 && verbose {
+			fmt.Println("Warning: --count flag is ignored when processing a specific file")
 		}
 
 		if verbose {
@@ -59,7 +75,19 @@ For each HTML file, the output will be organized as:
 		}
 
 		if verbose {
-			fmt.Printf("Found %d HTML files to process\n", len(htmlFiles))
+			fmt.Printf("Found %d HTML files\n", len(htmlFiles))
+		}
+
+		// Apply count limit if specified (similar to download command)
+		if count > 0 && len(htmlFiles) > count {
+			htmlFiles = htmlFiles[:count]
+			if verbose {
+				fmt.Printf("Limited to %d files due to --count flag\n", count)
+			}
+		}
+
+		if verbose {
+			fmt.Printf("Processing %d HTML files\n", len(htmlFiles))
 		}
 
 		// Create the image downloader
