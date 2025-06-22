@@ -96,10 +96,14 @@ func TestPostFormatConversions(t *testing.T) {
 	t.Run("ToHTML", func(t *testing.T) {
 		html := post.ToHTML(true)
 		assert.Contains(t, html, "<h1>Test Post</h1>")
+		assert.Contains(t, html, post.simplePostDate())
+		assert.Contains(t, html, post.CanonicalUrl)
 		assert.Contains(t, html, "<p>This is a <strong>test</strong> post.</p>")
 
 		htmlNoTitle := post.ToHTML(false)
 		assert.NotContains(t, htmlNoTitle, "<h1>Test Post</h1>")
+		assert.NotContains(t, htmlNoTitle, post.simplePostDate())
+		assert.NotContains(t, htmlNoTitle, post.CanonicalUrl)
 		assert.Contains(t, htmlNoTitle, "<p>This is a <strong>test</strong> post.</p>")
 	})
 
@@ -107,21 +111,29 @@ func TestPostFormatConversions(t *testing.T) {
 		md, err := post.ToMD(true)
 		require.NoError(t, err)
 		assert.Contains(t, md, "# Test Post")
+		assert.Contains(t, md, post.simplePostDate())
+		assert.Contains(t, md, post.CanonicalUrl)
 		assert.Contains(t, md, "This is a **test** post.")
 
 		mdNoTitle, err := post.ToMD(false)
 		require.NoError(t, err)
 		assert.NotContains(t, mdNoTitle, "# Test Post")
+		assert.NotContains(t, mdNoTitle, post.simplePostDate())
+		assert.NotContains(t, mdNoTitle, post.CanonicalUrl)
 		assert.Contains(t, mdNoTitle, "This is a **test** post.")
 	})
 
 	t.Run("ToText", func(t *testing.T) {
 		text := post.ToText(true)
 		assert.Contains(t, text, "Test Post")
+		assert.Contains(t, text, post.simplePostDate())
+		assert.Contains(t, text, post.CanonicalUrl)
 		assert.Contains(t, text, "This is a test post.")
 
 		textNoTitle := post.ToText(false)
 		assert.NotContains(t, textNoTitle, "Test Post\n\n")
+		assert.NotContains(t, textNoTitle, post.simplePostDate())
+		assert.NotContains(t, textNoTitle, post.CanonicalUrl)
 		assert.Contains(t, textNoTitle, "This is a test post.")
 	})
 
