@@ -34,6 +34,7 @@ func NewOfflineProcessor(folder, baseURL string, fetcher *Fetcher) (*OfflineProc
 type OfflineProcessingOptions struct {
 	SpecificFile string
 	Count        int
+	OutputDir    string
 }
 
 // OfflineProcessingResult contains the results of offline processing
@@ -78,6 +79,12 @@ func (op *OfflineProcessor) ProcessFiles(ctx context.Context, options OfflinePro
 		ProcessedPosts:        make([]string, 0),
 	}
 
+	// Determine output directory - use options.OutputDir if specified, otherwise use input folder
+	outputDir := options.OutputDir
+	if outputDir == "" {
+		outputDir = op.folder
+	}
+
 	// Process each file
 	for _, htmlFile := range filesToProcess {
 		select {
@@ -92,7 +99,7 @@ func (op *OfflineProcessor) ProcessFiles(ctx context.Context, options OfflinePro
 			continue
 		}
 
-		downloadResult, err := op.imageDownloader.DownloadImages(ctx, post, op.folder)
+		downloadResult, err := op.imageDownloader.DownloadImages(ctx, post, outputDir)
 		if err != nil {
 			// Skip this file but continue processing others
 			continue

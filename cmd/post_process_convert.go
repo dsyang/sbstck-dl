@@ -13,7 +13,6 @@ import (
 // convertCmd represents the convert sub-command
 var (
 	convertFormat    string
-	convertOutputDir string
 	convertWithTitle bool
 	convertCmd       = &cobra.Command{
 		Use:   "convert",
@@ -44,7 +43,7 @@ The converted files will be saved with the new format extension.`,
 			}
 
 			// Use current folder as output directory if not specified
-			outputDir := convertOutputDir
+			outputDir := processOutput
 			if outputDir == "" {
 				outputDir = processFolder
 			}
@@ -168,6 +167,5 @@ func generateOutputPathForDisplay(inputFile, outputDir, format string) string {
 func init() {
 	// Add convert-specific flags
 	convertCmd.Flags().StringVar(&convertFormat, "format", "md", "Target format for conversion (html, md, txt)")
-	convertCmd.Flags().StringVar(&convertOutputDir, "output-dir", "", "Output directory for converted files (default: same as input folder)")
 	convertCmd.Flags().BoolVar(&convertWithTitle, "with-title", true, "Include title in converted content")
 }

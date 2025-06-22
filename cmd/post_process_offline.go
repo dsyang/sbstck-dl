@@ -40,6 +40,11 @@ For each HTML file, the output will be organized as:
 
 		if verbose {
 			fmt.Printf("Processing HTML files for offline reading from %s\n", processFolder)
+			outputDir := processOutput
+			if outputDir == "" {
+				outputDir = processFolder
+			}
+			fmt.Printf("Output directory: %s\n", outputDir)
 			if processFile != "" {
 				fmt.Printf("Specific file: %s\n", processFile)
 			}
@@ -57,11 +62,17 @@ For each HTML file, the output will be organized as:
 		options := lib.OfflineProcessingOptions{
 			SpecificFile: processFile,
 			Count:        count,
+			OutputDir:    processOutput,
 		}
 
 		if processDryRun {
 			// For dry run, just show the configuration
 			fmt.Printf("Would process HTML files in: %s\n", processFolder)
+			outputDir := processOutput
+			if outputDir == "" {
+				outputDir = processFolder
+			}
+			fmt.Printf("Output directory: %s\n", outputDir)
 			if processFile != "" {
 				fmt.Printf("Specific file: %s\n", processFile)
 			}
