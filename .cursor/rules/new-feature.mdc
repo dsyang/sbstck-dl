@@ -7,6 +7,12 @@ Lets create a plan to add new functionality to this program. The functionality I
 
 Please think hard about how to build this and list out the steps we will need to take one by one.
 
-Save this plan into a with this new plan? For the implementation steps, number each step and substep like:
-1. URL processing
-1.1 Add function...
+After generating this plan, save it in a `.md` file inside the `/tasks` folder.  For the implementation steps, each step is a todo bullet point. subtasks should be sub bullets. Here is an example of what I mean:
+
+```
+- [ ] 1.0 Create CLI Command Structure for Link Discovery
+  - [ ] 1.1 Implement command validation and help text
+
+- [ ] 2.0 Implement HTML Content Parsing and Link Extraction
+  - [ ] 2.1 Write code
+```
