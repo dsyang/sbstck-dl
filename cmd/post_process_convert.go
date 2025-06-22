@@ -12,9 +12,8 @@ import (
 
 // convertCmd represents the convert sub-command
 var (
-	convertFormat    string
-	convertWithTitle bool
-	convertCmd       = &cobra.Command{
+	convertFormat string
+	convertCmd    = &cobra.Command{
 		Use:   "convert",
 		Short: "Convert HTML files to other formats (markdown, text, HTML)",
 		Long: `Convert HTML files in a folder to other formats using existing conversion functionality.
@@ -29,9 +28,6 @@ The converted files will be saved with the new format extension.`,
 			startTime := time.Now()
 
 			// Validate required flags
-			if processUrl == "" {
-				log.Fatal("url flag is required")
-			}
 			if processFolder == "" {
 				log.Fatal("folder flag is required")
 			}
@@ -54,8 +50,7 @@ The converted files will be saved with the new format extension.`,
 			}
 
 			if verbose {
-				fmt.Printf("Converting files for Substack URL: %s\n", processUrl)
-				fmt.Printf("Source folder: %s\n", processFolder)
+				fmt.Printf("Converting files from folder: %s\n", processFolder)
 				fmt.Printf("Output directory: %s\n", outputDir)
 				fmt.Printf("Target format: %s\n", convertFormat)
 				if processFile != "" {
@@ -63,8 +58,8 @@ The converted files will be saved with the new format extension.`,
 				}
 			}
 
-			// Create convert processor
-			processor, err := lib.NewConvertProcessor(processFolder, processUrl, fetcher)
+			// Create convert processor (use empty string for baseURL since it's not needed for conversion)
+			processor, err := lib.NewConvertProcessor(processFolder, "", fetcher)
 			if err != nil {
 				log.Fatalf("Failed to create convert processor: %v", err)
 			}
@@ -75,7 +70,6 @@ The converted files will be saved with the new format extension.`,
 				Count:        count,
 				Format:       convertFormat,
 				OutputDir:    outputDir,
-				WithTitle:    convertWithTitle,
 			}
 
 			if processDryRun {
@@ -167,5 +161,4 @@ func generateOutputPathForDisplay(inputFile, outputDir, format string) string {
 func init() {
 	// Add convert-specific flags
 	convertCmd.Flags().StringVar(&convertFormat, "format", "md", "Target format for conversion (html, md, txt)")
-	convertCmd.Flags().BoolVar(&convertWithTitle, "with-title", true, "Include title in converted content")
 }

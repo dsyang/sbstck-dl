@@ -39,7 +39,6 @@ type ConvertOptions struct {
 	Count        int
 	Format       string
 	OutputDir    string
-	WithTitle    bool
 }
 
 // ConvertResult contains the results of the conversion process
@@ -86,8 +85,8 @@ func (cp *ConvertProcessor) ProcessFiles(options ConvertOptions) (*ConvertResult
 		// Generate output path
 		outputPath := cp.generateOutputPath(htmlFile, options.OutputDir, options.Format)
 
-		// Convert and write to file
-		if err := post.WriteToFile(outputPath, options.Format); err != nil {
+		// Convert and write to file (without adding title since HTML already contains it)
+		if err := post.WriteToFileWithTitle(outputPath, options.Format, false); err != nil {
 			result.FailedFiles = append(result.FailedFiles, htmlFile)
 		} else {
 			result.ConvertedFiles = append(result.ConvertedFiles, outputPath)

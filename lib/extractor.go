@@ -105,11 +105,16 @@ func (p *Post) contentForFormat(format string, withTitle bool) (string, error) {
 
 // WriteToFile writes the Post's content to a file in the specified format (html, md, or txt).
 func (p *Post) WriteToFile(path string, format string) error {
+	return p.WriteToFileWithTitle(path, format, true)
+}
+
+// WriteToFileWithTitle writes the Post's content to a file in the specified format with optional title.
+func (p *Post) WriteToFileWithTitle(path string, format string, withTitle bool) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		return err
 	}
 
-	content, err := p.contentForFormat(format, true)
+	content, err := p.contentForFormat(format, withTitle)
 	if err != nil {
 		return err
 	}

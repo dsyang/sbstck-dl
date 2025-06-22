@@ -239,7 +239,6 @@ func TestConvertProcessor_ProcessFiles(t *testing.T) {
 			Count:        0,
 			Format:       "md",
 			OutputDir:    outputDir,
-			WithTitle:    true,
 		}
 
 		result, err := processor.ProcessFiles(options)
@@ -269,7 +268,7 @@ func TestConvertProcessor_ProcessFiles(t *testing.T) {
 				t.Errorf("Converted file does not exist: %s", convertedFile)
 			}
 
-			// Verify content
+			// Verify content (note: no title should be added since withTitle=false)
 			content, err := os.ReadFile(convertedFile)
 			if err != nil {
 				t.Errorf("Failed to read converted file %s: %v", convertedFile, err)
@@ -277,8 +276,9 @@ func TestConvertProcessor_ProcessFiles(t *testing.T) {
 			}
 
 			contentStr := string(content)
-			if !strings.Contains(contentStr, "# Test Post") {
-				t.Errorf("Converted file %s does not contain expected title format", convertedFile)
+			// Since withTitle=false, we should NOT see the title being added
+			if strings.HasPrefix(contentStr, "# Test Post") {
+				t.Errorf("Converted file %s should not have title prefix when withTitle=false", convertedFile)
 			}
 		}
 	})
@@ -289,7 +289,6 @@ func TestConvertProcessor_ProcessFiles(t *testing.T) {
 			Count:        1,
 			Format:       "txt",
 			OutputDir:    outputDir,
-			WithTitle:    true,
 		}
 
 		result, err := processor.ProcessFiles(options)
@@ -308,7 +307,6 @@ func TestConvertProcessor_ProcessFiles(t *testing.T) {
 			Count:        0,
 			Format:       "html",
 			OutputDir:    outputDir,
-			WithTitle:    true,
 		}
 
 		result, err := processor.ProcessFiles(options)
@@ -333,7 +331,6 @@ func TestConvertProcessor_ProcessFiles(t *testing.T) {
 			Count:        0,
 			Format:       "md",
 			OutputDir:    outputDir,
-			WithTitle:    true,
 		}
 
 		result, err := emptyProcessor.ProcessFiles(options)
@@ -427,7 +424,6 @@ func TestConvertProcessor_GetFilesToProcess(t *testing.T) {
 		Count:        0,
 		Format:       "md",
 		OutputDir:    "",
-		WithTitle:    true,
 	}
 
 	files, err := processor.GetFilesToProcess(options)

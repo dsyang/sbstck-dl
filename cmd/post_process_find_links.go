@@ -12,6 +12,7 @@ import (
 // findLinksCmd represents the find-links sub-command
 var (
 	showMissing  bool
+	findLinksUrl string
 	findLinksCmd = &cobra.Command{
 		Use:   "find-links",
 		Short: "Extract Substack post links from HTML files",
@@ -21,7 +22,7 @@ for the specified Substack URL.`,
 			startTime := time.Now()
 
 			// Validate required flags
-			if processUrl == "" {
+			if findLinksUrl == "" {
 				log.Fatal("url flag is required")
 			}
 			if processFolder == "" {
@@ -29,7 +30,7 @@ for the specified Substack URL.`,
 			}
 
 			if verbose {
-				fmt.Printf("Processing files for Substack URL: %s\n", processUrl)
+				fmt.Printf("Processing files for Substack URL: %s\n", findLinksUrl)
 				fmt.Printf("Target folder: %s\n", processFolder)
 				if processFile != "" {
 					fmt.Printf("Specific file: %s\n", processFile)
@@ -41,7 +42,7 @@ for the specified Substack URL.`,
 			}
 
 			// Create post processor
-			processor, err := lib.NewFindLinksProcessor(processUrl, processFolder)
+			processor, err := lib.NewFindLinksProcessor(findLinksUrl, processFolder)
 			if err != nil {
 				log.Fatalf("Failed to create post processor: %v", err)
 			}
@@ -116,4 +117,6 @@ for the specified Substack URL.`,
 func init() {
 	// Add find-links specific flags
 	findLinksCmd.Flags().BoolVar(&showMissing, "showMissing", false, "Only show links that don't correspond to existing files in the folder")
+	findLinksCmd.Flags().StringVarP(&findLinksUrl, "url", "u", "", "Specify the Substack URL to match against")
+	findLinksCmd.MarkFlagRequired("url")
 }
