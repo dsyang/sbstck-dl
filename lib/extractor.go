@@ -58,7 +58,7 @@ func (p *Post) ToMD(withTitle bool) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		return fmt.Sprintf("# %s\n\n%s", p.Title, body), nil
+		return fmt.Sprintf("# %s\n(_Originally published on %s at %s_)\n\n%s", p.Title, p.simplePostDate(), p.CanonicalUrl, body), nil
 	}
 
 	return mdConverter.ConvertString(p.BodyHTML)
@@ -67,7 +67,7 @@ func (p *Post) ToMD(withTitle bool) (string, error) {
 // ToText converts the Post's HTML body to plain text format.
 func (p *Post) ToText(withTitle bool) string {
 	if withTitle {
-		return p.Title + "\n\n" + html2text.HTML2Text(p.BodyHTML)
+		return p.Title + "\n" + "(Originally published on " + p.simplePostDate() + " at " + p.CanonicalUrl + ")\n\n" + html2text.HTML2Text(p.BodyHTML)
 	}
 	return html2text.HTML2Text(p.BodyHTML)
 }
@@ -75,7 +75,13 @@ func (p *Post) ToText(withTitle bool) string {
 // ToHTML returns the Post's HTML body as-is or with an optional title header.
 func (p *Post) ToHTML(withTitle bool) string {
 	if withTitle {
-		return fmt.Sprintf("<h1>%s</h1>\n\n%s", p.Title, p.BodyHTML)
+		return fmt.Sprintf(
+			"<h1>%s</h1>\n<small>(Originally published on %s at %s)</small>\n\n%s",
+			p.Title,
+			p.simplePostDate(),
+			p.CanonicalUrl,
+			p.BodyHTML,
+		)
 	}
 	return p.BodyHTML
 }
@@ -87,6 +93,14 @@ func (p *Post) ToJSON() (string, error) {
 		return "", err
 	}
 	return string(b), nil
+}
+
+func (p *Post) simplePostDate() string {
+	t, err := time.Parse(time.RFC3339, p.PostDate)
+	if err != nil {
+		return p.PostDate
+	}
+	return t.Format(time.DateOnly)
 }
 
 // contentForFormat returns the content of a post in the specified format.
