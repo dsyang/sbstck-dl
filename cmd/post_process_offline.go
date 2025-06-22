@@ -290,7 +290,3 @@ func convertHTMLFileToPost(htmlFilePath, baseURL string) (lib.Post, error) {
 		Type:         "newsletter",
 	}, nil
 }
-
-func init() {
-	postProcessCmd.AddCommand(offlineCmd)
-}

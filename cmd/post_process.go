@@ -6,18 +6,16 @@ import (
 
 // Common flags for post-process commands
 var (
-	processUrl    string
-	processFolder string
-	processFile   string
-	processDryRun bool
+	processUrl     string
+	processFolder  string
+	processFile    string
+	processDryRun  bool
+	postProcessCmd = &cobra.Command{
+		Use:   "post-process",
+		Short: "Post-process HTML files",
+		Long:  `Post-process HTML files with various operations.`,
+	}
 )
-
-// postProcessCmd represents the parent post-process command
-var postProcessCmd = &cobra.Command{
-	Use:   "post-process",
-	Short: "Post-process HTML files",
-	Long:  `Post-process HTML files with various operations.`,
-}
 
 func init() {
 	// Add common flags to the parent post-process command
@@ -30,4 +28,5 @@ func init() {
 	postProcessCmd.MarkPersistentFlagRequired("folder")
 
 	postProcessCmd.AddCommand(findLinksCmd)
+	postProcessCmd.AddCommand(offlineCmd)
 }
