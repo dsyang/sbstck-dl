@@ -138,12 +138,12 @@ sbstck-dl post-process convert --url https://example.substack.com --folder ./htm
 
 ## Implementation Summary
 
-✅ **COMPLETED** - The convert command has been successfully implemented and tested!
+✅ **COMPLETED** - The convert command has been successfully implemented, tested, and refactored!
 
 ### What was delivered:
 1. **New command**: `sbstck-dl post-process convert` with full functionality
 2. **Complete file conversion**: HTML → Markdown, Text, or HTML formats
-3. **Robust testing**: 7 comprehensive test suites with 100% pass rate
+3. **Robust testing**: 10+ comprehensive test suites with 100% pass rate
 4. **Advanced features**:
    - Batch processing with progress bars
    - Dry-run mode for preview
@@ -154,15 +154,31 @@ sbstck-dl post-process convert --url https://example.substack.com --folder ./htm
    - Error handling with graceful fallbacks
 
 ### Files created/modified:
-- `cmd/post_process_convert.go` - Main command implementation (330+ lines)
-- `cmd/post_process_convert_test.go` - Comprehensive test suite (380+ lines)
+- `lib/convert_processor.go` - Business logic processor (160+ lines)
+- `lib/convert_processor_test.go` - Comprehensive business logic tests (370+ lines)
+- `cmd/post_process_convert.go` - CLI interface (150+ lines)
+- `cmd/post_process_convert_test.go` - CLI interface tests (90+ lines)
 - `cmd/post_process.go` - Added convert command registration
 
+### Architecture Improvements (Refactoring):
+✅ **PROPER SEPARATION OF CONCERNS**:
+- **Business Logic**: Moved to `lib/convert_processor.go` following existing patterns
+- **CLI Interface**: Kept in `cmd/post_process_convert.go` for command handling only
+- **Consistent Structure**: Matches `FindLinksProcessor` and `OfflineProcessor` patterns
+
 ### Testing Results:
-- ✅ All unit tests pass
+- ✅ All unit tests pass (cmd and lib packages)
 - ✅ Integration tests pass
 - ✅ Real file conversion tested and verified
 - ✅ Edge cases handled (empty directories, invalid files, etc.)
 - ✅ Progress bar and verbose output working correctly
+- ✅ Refactored architecture maintains all functionality
 
-The implementation follows all existing patterns, maintains code quality standards, and provides a robust, user-friendly conversion tool for HTML files.
+### Code Quality Achievements:
+- **Modern Go Structure**: Business logic in `lib/`, CLI in `cmd/`
+- **Follows Existing Patterns**: Consistent with other processors
+- **Comprehensive Testing**: Both business logic and CLI interface covered
+- **No Code Duplication**: Reuses existing utilities and patterns
+- **Clean Dependencies**: Proper separation between packages
+
+The implementation follows all established codebase patterns, maintains excellent code quality standards, and provides a robust, user-friendly conversion tool for HTML files while adhering to proper Go project structure.

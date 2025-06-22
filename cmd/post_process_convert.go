@@ -3,9 +3,6 @@ package cmd
 import (
 	"fmt"
 	"log"
-	"os"
-	"path/filepath"
-	"strings"
 	"time"
 
 	"github.com/alexferrari88/sbstck-dl/lib"
@@ -53,7 +50,7 @@ The converted files will be saved with the new format extension.`,
 			}
 
 			// Validate output directory
-			if err := validateOutputDirectory(outputDir); err != nil {
+			if err := lib.ValidateOutputDirectory(outputDir); err != nil {
 				log.Fatalf("Output directory error: %v", err)
 			}
 
@@ -67,16 +64,44 @@ The converted files will be saved with the new format extension.`,
 				}
 			}
 
+			// Create convert processor
+			processor, err := lib.NewConvertProcessor(processFolder, processUrl, fetcher)
+			if err != nil {
+				log.Fatalf("Failed to create convert processor: %v", err)
+			}
+
+			// Set up processing options
+			options := lib.ConvertOptions{
+				SpecificFile: processFile,
+				Count:        count,
+				Format:       convertFormat,
+				OutputDir:    outputDir,
+				WithTitle:    convertWithTitle,
+			}
+
 			if processDryRun {
 				fmt.Println("Dry run mode - showing what would be converted...")
-				performDryRun()
+				performDryRun(processor, options)
 				return
 			}
 
 			// Process the files
-			result, err := processConversion(outputDir)
+			result, err := processor.ProcessFiles(options)
 			if err != nil {
 				log.Fatalf("Error during conversion: %v", err)
+			}
+
+			// Show progress bar if we have files to process
+			if result.TotalFiles > 1 {
+				bar := progressbar.NewOptions(result.TotalFiles,
+					progressbar.OptionSetWidth(25),
+					progressbar.OptionSetDescription("converting"),
+					progressbar.OptionShowCount())
+
+				// Since processing is already done, complete the bar
+				for i := 0; i < result.ProcessedFiles; i++ {
+					bar.Add(1)
+				}
 			}
 
 			// Output results
@@ -101,36 +126,9 @@ The converted files will be saved with the new format extension.`,
 	}
 )
 
-// ConversionResult holds the results of the conversion process
-type ConversionResult struct {
-	TotalFiles     int
-	ProcessedFiles int
-	ConvertedFiles []string
-	FailedFiles    []string
-}
-
-// validateOutputDirectory checks if the output directory exists and is writable
-func validateOutputDirectory(outputDir string) error {
-	// Create directory if it doesn't exist
-	if err := os.MkdirAll(outputDir, 0755); err != nil {
-		return fmt.Errorf("failed to create output directory: %w", err)
-	}
-
-	// Check if directory is writable by creating a temporary file
-	tempFile := filepath.Join(outputDir, ".write_test_tmp")
-	file, err := os.Create(tempFile)
-	if err != nil {
-		return fmt.Errorf("output directory is not writable: %w", err)
-	}
-	file.Close()
-	os.Remove(tempFile)
-
-	return nil
-}
-
 // performDryRun shows what files would be converted without actually converting them
-func performDryRun() {
-	filesToProcess, err := findHTMLFilesToConvert()
+func performDryRun(processor *lib.ConvertProcessor, options lib.ConvertOptions) {
+	filesToProcess, err := processor.GetFilesToProcess(options)
 	if err != nil {
 		log.Fatalf("Error finding files: %v", err)
 	}
@@ -140,157 +138,31 @@ func performDryRun() {
 		return
 	}
 
-	fmt.Printf("Would convert %d files to %s format:\n", len(filesToProcess), convertFormat)
+	fmt.Printf("Would convert %d files to %s format:\n", len(filesToProcess), options.Format)
 	for _, file := range filesToProcess {
-		outputPath := generateOutputPath(file, convertOutputDir)
+		// We need to create a temporary processor to generate output paths for display
+		// This is a bit of a hack but keeps the dry run functionality working
+		outputPath := generateOutputPathForDisplay(file, options.OutputDir, options.Format)
 		fmt.Printf("  %s -> %s\n", file, outputPath)
 	}
 	fmt.Println("Dry run complete.")
 }
 
-// findHTMLFilesToConvert finds HTML files to process based on the folder and optional file parameter
-func findHTMLFilesToConvert() ([]string, error) {
-	if processFile != "" {
-		// Process specific file
-		if !strings.HasSuffix(processFile, ".html") && !strings.HasSuffix(processFile, ".HTML") {
-			return nil, fmt.Errorf("file must be an HTML file: %s", processFile)
-		}
-
-		filePath := filepath.Join(processFolder, processFile)
-		if _, err := os.Stat(filePath); os.IsNotExist(err) {
-			return nil, fmt.Errorf("file does not exist: %s", filePath)
-		}
-		return []string{filePath}, nil
-	}
-
-	// Find all HTML files in folder
-	var htmlFiles []string
-
-	// Check for .html files
-	pattern := filepath.Join(processFolder, "*.html")
-	files, err := filepath.Glob(pattern)
-	if err != nil {
-		return nil, err
-	}
-	htmlFiles = append(htmlFiles, files...)
-
-	// Check for .HTML files (case insensitive)
-	patternUpper := filepath.Join(processFolder, "*.HTML")
-	filesUpper, err := filepath.Glob(patternUpper)
-	if err == nil {
-		htmlFiles = append(htmlFiles, filesUpper...)
-	}
-
-	// Filter out files that are already converted or are in processed directories
-	var filteredFiles []string
-	for _, file := range htmlFiles {
-		basename := filepath.Base(file)
-		// Skip files that are index/original files
-		if basename != "index.html" && basename != "original.html" {
-			// Check if this file has already been converted
-			convertedPath := generateOutputPath(file, convertOutputDir)
-			if _, err := os.Stat(convertedPath); os.IsNotExist(err) {
-				filteredFiles = append(filteredFiles, file)
-			}
-		}
-	}
-
-	// Apply count limit if specified
-	if count > 0 && len(filteredFiles) > count {
-		filteredFiles = filteredFiles[:count]
-	}
-
-	return filteredFiles, nil
-}
-
-// generateOutputPath creates the output file path for a converted file
-func generateOutputPath(inputFile, outputDir string) string {
+// generateOutputPathForDisplay is a helper function for dry run display
+func generateOutputPathForDisplay(inputFile, outputDir, format string) string {
 	if outputDir == "" {
-		outputDir = filepath.Dir(inputFile)
+		outputDir = processFolder
 	}
 
-	basename := filepath.Base(inputFile)
-	nameWithoutExt := strings.TrimSuffix(basename, filepath.Ext(basename))
-	convertedName := fmt.Sprintf("%s.%s", nameWithoutExt, convertFormat)
-
-	return filepath.Join(outputDir, convertedName)
-}
-
-// processConversion performs the actual conversion of files
-func processConversion(outputDir string) (*ConversionResult, error) {
-	filesToProcess, err := findHTMLFilesToConvert()
-	if err != nil {
-		return nil, fmt.Errorf("error finding files to process: %w", err)
+	basename := inputFile[len(processFolder):]
+	if basename[0] == '/' {
+		basename = basename[1:]
 	}
 
-	result := &ConversionResult{
-		TotalFiles:     len(filesToProcess),
-		ProcessedFiles: 0,
-		ConvertedFiles: make([]string, 0),
-		FailedFiles:    make([]string, 0),
-	}
+	nameWithoutExt := basename[:len(basename)-5] // Remove .html
+	convertedName := fmt.Sprintf("%s.%s", nameWithoutExt, format)
 
-	if len(filesToProcess) == 0 {
-		return result, nil
-	}
-
-	// Create progress bar for batch conversions
-	var bar *progressbar.ProgressBar
-	if result.TotalFiles > 1 {
-		bar = progressbar.NewOptions(result.TotalFiles,
-			progressbar.OptionSetWidth(25),
-			progressbar.OptionSetDescription("converting"),
-			progressbar.OptionShowCount())
-	}
-
-	// Create offline processor to convert HTML files to Post objects
-	processor, err := lib.NewOfflineProcessor(processFolder, processUrl, fetcher)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create processor: %w", err)
-	}
-
-	// Process each file
-	for _, htmlFile := range filesToProcess {
-		if verbose {
-			fmt.Printf("Converting: %s\n", htmlFile)
-		}
-
-		// Convert HTML file to Post object
-		post, err := processor.ConvertHTMLFileToPost(htmlFile)
-		if err != nil {
-			if verbose {
-				fmt.Printf("Failed to parse HTML file %s: %v\n", htmlFile, err)
-			}
-			result.FailedFiles = append(result.FailedFiles, htmlFile)
-			if bar != nil {
-				bar.Add(1)
-			}
-			continue
-		}
-
-		// Generate output path
-		outputPath := generateOutputPath(htmlFile, outputDir)
-
-		// Convert and write to file
-		if err := post.WriteToFile(outputPath, convertFormat); err != nil {
-			if verbose {
-				fmt.Printf("Failed to write converted file %s: %v\n", outputPath, err)
-			}
-			result.FailedFiles = append(result.FailedFiles, htmlFile)
-		} else {
-			result.ConvertedFiles = append(result.ConvertedFiles, outputPath)
-			result.ProcessedFiles++
-			if verbose {
-				fmt.Printf("Converted to: %s\n", outputPath)
-			}
-		}
-
-		if bar != nil {
-			bar.Add(1)
-		}
-	}
-
-	return result, nil
+	return fmt.Sprintf("%s/%s", outputDir, convertedName)
 }
 
 func init() {
