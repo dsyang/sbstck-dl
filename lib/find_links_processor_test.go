@@ -6,9 +6,9 @@ import (
 	"testing"
 )
 
-func TestNewPostProcessor(t *testing.T) {
+func TestNewFindLinksProcessor(t *testing.T) {
 	// Create a temporary directory for testing
-	tmpDir, err := os.MkdirTemp("", "post_processor_test")
+	tmpDir, err := os.MkdirTemp("", "find_links_processor_test")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,22 +48,22 @@ func TestNewPostProcessor(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			processor, err := NewPostProcessor(tt.substackURL, tt.folder)
+			processor, err := NewFindLinksProcessor(tt.substackURL, tt.folder)
 
 			if tt.wantError {
 				if err == nil {
-					t.Errorf("NewPostProcessor() expected error, got nil")
+					t.Errorf("NewFindLinksProcessor() expected error, got nil")
 				}
 				return
 			}
 
 			if err != nil {
-				t.Errorf("NewPostProcessor() unexpected error: %v", err)
+				t.Errorf("NewFindLinksProcessor() unexpected error: %v", err)
 				return
 			}
 
 			if processor == nil {
-				t.Errorf("NewPostProcessor() returned nil processor")
+				t.Errorf("NewFindLinksProcessor() returned nil processor")
 			}
 		})
 	}
@@ -123,7 +123,7 @@ func TestProcessFiles_EmptyFolder(t *testing.T) {
 	}
 	defer os.RemoveAll(tmpDir)
 
-	processor, err := NewPostProcessor("https://newsletter.pragmaticengineer.com", tmpDir)
+	processor, err := NewFindLinksProcessor("https://newsletter.pragmaticengineer.com", tmpDir)
 	if err != nil {
 		t.Fatal(err)
 	}

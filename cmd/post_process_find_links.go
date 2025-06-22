@@ -41,7 +41,7 @@ for the specified Substack URL.`,
 			}
 
 			// Create post processor
-			processor, err := lib.NewPostProcessor(processUrl, processFolder)
+			processor, err := lib.NewFindLinksProcessor(processUrl, processFolder)
 			if err != nil {
 				log.Fatalf("Failed to create post processor: %v", err)
 			}

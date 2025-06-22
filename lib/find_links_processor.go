@@ -10,14 +10,14 @@ import (
 	"github.com/PuerkitoBio/goquery"
 )
 
-// PostProcessor handles the processing of HTML files to extract Substack links
-type PostProcessor struct {
+// FindLinksProcessor handles the processing of HTML files to extract Substack links
+type FindLinksProcessor struct {
 	substackURL *url.URL
 	folder      string
 }
 
-// NewPostProcessor creates a new PostProcessor instance
-func NewPostProcessor(substackURL, folder string) (*PostProcessor, error) {
+// NewFindLinksProcessor creates a new FindLinksProcessor instance
+func NewFindLinksProcessor(substackURL, folder string) (*FindLinksProcessor, error) {
 	parsedURL, err := parseAndValidateSubstackURL(substackURL)
 	if err != nil {
 		return nil, fmt.Errorf("invalid Substack URL: %w", err)
@@ -27,7 +27,7 @@ func NewPostProcessor(substackURL, folder string) (*PostProcessor, error) {
 		return nil, fmt.Errorf("folder does not exist: %s", folder)
 	}
 
-	return &PostProcessor{
+	return &FindLinksProcessor{
 		substackURL: parsedURL,
 		folder:      folder,
 	}, nil
@@ -51,7 +51,7 @@ type ProcessingResult struct {
 }
 
 // ProcessFiles processes HTML files and extracts Substack links
-func (pp *PostProcessor) ProcessFiles(options ProcessingOptions) (*ProcessingResult, error) {
+func (pp *FindLinksProcessor) ProcessFiles(options ProcessingOptions) (*ProcessingResult, error) {
 	filesToProcess, err := pp.findFilesToProcess(options.SpecificFile)
 	if err != nil {
 		return nil, fmt.Errorf("error finding files to process: %w", err)
@@ -121,7 +121,7 @@ func (pp *PostProcessor) ProcessFiles(options ProcessingOptions) (*ProcessingRes
 }
 
 // findFilesToProcess determines which files to process based on options
-func (pp *PostProcessor) findFilesToProcess(specificFile string) ([]string, error) {
+func (pp *FindLinksProcessor) findFilesToProcess(specificFile string) ([]string, error) {
 	if specificFile != "" {
 		// Process specific file
 		filePath := filepath.Join(pp.folder, specificFile)
@@ -136,7 +136,7 @@ func (pp *PostProcessor) findFilesToProcess(specificFile string) ([]string, erro
 }
 
 // extractSubstackLinks extracts all Substack post links from an HTML file that match the target Substack URL
-func (pp *PostProcessor) extractSubstackLinks(filePath string) ([]string, error) {
+func (pp *FindLinksProcessor) extractSubstackLinks(filePath string) ([]string, error) {
 	file, err := os.Open(filePath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open file: %w", err)
@@ -180,7 +180,7 @@ func (pp *PostProcessor) extractSubstackLinks(filePath string) ([]string, error)
 }
 
 // linkCorrespondsToExistingFile checks if a Substack URL corresponds to an existing file in the folder
-func (pp *PostProcessor) linkCorrespondsToExistingFile(linkURL string) bool {
+func (pp *FindLinksProcessor) linkCorrespondsToExistingFile(linkURL string) bool {
 	// Extract slug from the URL
 	slug := extractSlugFromURL(linkURL)
 	if slug == "" {
