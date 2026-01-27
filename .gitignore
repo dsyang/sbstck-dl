@@ -28,5 +28,8 @@ scraped/
 # vscode
 .vscode/
 
-# .DS_Store
+# serena
+.serena/cache/
+
+# macOS
 .DS_Store
