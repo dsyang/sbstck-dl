@@ -29,4 +29,5 @@ func init() {
 	postProcessCmd.AddCommand(findLinksCmd)
 	postProcessCmd.AddCommand(offlineCmd)
 	postProcessCmd.AddCommand(convertCmd)
+	postProcessCmd.AddCommand(localizeImagesCmd)
 }
